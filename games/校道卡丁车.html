@@ -267,7 +267,7 @@ body.touch .qrow{display:flex}
       <div><span class="tpill">视角</span>顶部小键：视角/回赛道/暂停/静音</div>
     </div>
     <div class="qrow"><span>触屏画质</span><button type="button" class="qbtn" data-q="low">省电流畅</button><button type="button" class="qbtn" data-q="high">原画</button></div>
-    <p class="tip">漂移攒满蓝色或橙色后松开空格，触发涡轮加速。路上的金色金币和蓝色加速带别错过。奶娃们都换上了珠海一中校服：白底红黑条上衣、藏青色红白边运动裤。</p>
+    <p class="tip">漂移攒满蓝色或橙色后松开空格，触发涡轮加速。路上的金色金币和蓝色加速带别错过。奶娃们都换上了珠海一中真实校服（夏季蓝白短袖 / 秋季白底红黑条长袖两种轮着穿）：红标“珠海一中”、领口袖口、运动裤侧条都照 src/uniform.js 的贴图来。</p>
     <button id="startBtn" disabled>载入校园中…</button>
   </div>
 </div>
@@ -714,21 +714,144 @@ function initKartGeo(){
   KART_GEO.arm=new T.CapsuleGeometry(0.055,0.20,4,8);
   KART_GEO.hand=new T.SphereGeometry(0.06,8,6);
 }
-let UNIFORM_TEX=null;
-function uniformTex(){
-  if(UNIFORM_TEX) return UNIFORM_TEX;
-  const c=document.createElement('canvas'); c.width=128; c.height=256; const b=c.getContext('2d');
-  b.fillStyle='#f6f4ee'; b.fillRect(0,0,128,256);                 // 白色上衣
-  b.fillStyle='#1f2b47'; b.fillRect(0,181,128,75);                 // 藏青色运动裤
-  for(const x of [32,96]){ b.fillStyle='#f5f3ec'; b.fillRect(x-7,181,14,75); b.fillStyle='#c8232c'; b.fillRect(x-3,181,6,75); } // 裤侧红白条
-  b.fillStyle='#e6e2d6'; b.fillRect(0,178,128,3);
-  b.fillStyle='#c8232c'; b.fillRect(0,92,128,12);                 // 胸前红条
-  b.fillStyle='#16181d'; b.fillRect(0,104,128,11);                // 胸前黑条
-  b.fillStyle='#16181d'; b.fillRect(0,64,128,22);                 // 黑色领口
-  b.fillStyle='#c8232c'; b.fillRect(0,86,128,5);                  // 领口红边
-  const t=new T.CanvasTexture(c); t.colorSpace=T.SRGBColorSpace; t.anisotropy=4; UNIFORM_TEX=t; return t;
+/* ---------- 珠海一中真实校服贴图（移植自 src/uniform.js 的 Canvas 图集绘制） ---------- */
+const UNI_WHITE='#f4f6ff', UNI_INK='#18264c', UNI_BLUE='#517fcc', UNI_RED='#df1037';
+const _uShirtY=y=>20+(.8-y)*1000, _uArmY=t=>780-190*t, _uLegY=y=>1000-y*540, _uLegX=t=>8+1008*t;
+function uniformAtlas(style){
+  if(uniformAtlas._c && uniformAtlas._c.has(style)) return uniformAtlas._c.get(style);
+  if(!uniformAtlas._c) uniformAtlas._c=new Map();
+  const polo=style==='polo';
+  const canvas=document.createElement('canvas'); canvas.width=canvas.height=1024;
+  const ctx=canvas.getContext('2d');
+  const fill=(c,x,y,w,h)=>{ctx.fillStyle=c;ctx.fillRect(x,y,w,h)};
+  function line(c,width,...points){ ctx.strokeStyle=c;ctx.lineWidth=width;ctx.beginPath();
+    points.forEach(([x,y])=>ctx.lineTo(x,y));ctx.stroke(); }
+  const band=(c,y,h)=>fill(c,0,y,1024,h);
+  band('#fff',0,1024);
+  const base=polo?UNI_BLUE:UNI_WHITE;
+  band(base,5,552);
+  if(polo){
+    band(UNI_WHITE,5,_uShirtY(.626)-5);
+    band(UNI_INK,_uShirtY(.626),5);
+    band('#6799e4',_uShirtY(.621),22);
+    band(UNI_WHITE,_uShirtY(.599),17);
+    for(const s of [-1,1]){
+      fill(UNI_BLUE,512+s*249-16,5,32,187);
+      fill(UNI_INK,512+s*249-7,5,14,188);
+    }
+    fill('#becde2',494,42,36,116);
+    fill(UNI_WHITE,497,42,30,114);
+    fill(UNI_INK,504,52,6,104);
+    fill(UNI_BLUE,516,52,5,104);
+    for(const y of [106,137]){ ctx.fillStyle='white';ctx.beginPath();ctx.arc(512,y,4.1,0,2*Math.PI);ctx.fill(); }
+  }else{
+    for(let x=0;x<1024;x++){
+      const a=Math.abs(x-512)/496;
+      const y=_uShirtY(.593-.069*Math.min(1,a*2)+.084*Math.max(0,2*a-1));
+      fill(UNI_INK,x,y,1,36); fill(UNI_RED,x,y+35,1,36);
+    }
+    for(const s of [-1,1]){
+      const x=512+s*169;
+      line('#b7c6db',7,[x,394],[x+s*26,330]);
+      line(UNI_WHITE,4,[x,394],[x+s*26,330]);
+      line('#ccd3e4',2,[512+s*114,66],[512+s*170,122],[512+s*216,245]);
+    }
+    fill('#a7b7cc',504,12,16,485);
+    fill('#f9fbff',506,12,12,485);
+    fill('#bbc5d5',511,12,2,485);
+    for(let i=48;i<463;i+=4)fill('#9baac3',509,i,6,1.4);
+    fill('#7386a3',507,71,10,18);fill('#e6eef8',509,73,6,13);
+    band('#d5deeb',_uShirtY(.356),28);
+    for(let i=0;i<1024;i+=4)fill('#e6edf7',i,_uShirtY(.356),1,21);
+    band(UNI_RED,_uShirtY(.335),7);
+  }
+  // 胸前红标 + “珠海一中”刺绣（两款都有）
+  ctx.fillStyle=UNI_RED; ctx.beginPath(); ctx.moveTo(574,173);
+  ctx.quadraticCurveTo(605,168,611,153); ctx.quadraticCurveTo(614,175,581,180); ctx.fill();
+  ctx.fillStyle=UNI_INK; ctx.textAlign='center'; ctx.font='bold 11px "Microsoft YaHei",sans-serif';
+  ctx.fillText('珠海一中',594,194,48);
+  for(const s of [-1,1]){
+    const x=512+s*258;
+    const shade=ctx.createLinearGradient(x-101,0,x+101,0);
+    shade.addColorStop(0,'#10284900'); shade.addColorStop(.5,'#10284923'); shade.addColorStop(1,'#10284900');
+    fill(shade,x-101,24,202,466);
+  }
+  const hem=_uShirtY(.346);
+  if(polo){ band('#315b9b',hem,1.6); band('#7da5e4',hem+3,1.6); }
+  ctx.save(); ctx.scale(.31,1);
+  const cuff=_uArmY(polo?.425:.079);
+  band(UNI_WHITE,574,cuff-574);
+  if(polo){
+    fill(UNI_BLUE,0,575,124,cuff-575); fill(UNI_INK,102,575,23,cuff-575);
+    band('#bbceea',cuff-7,2); band('#4671b3',cuff-3,3);
+  }else{
+    band(UNI_RED,_uArmY(.666),17); band(UNI_INK,_uArmY(.666)+17,17);
+    band('#c5d1e3',cuff-15,3); band(UNI_RED,cuff-5,5);
+  }
+  band(polo?UNI_BLUE:UNI_INK,797,181);
+  const seam=_uLegX(.25);
+  if(polo) fill(UNI_INK,seam-24,797,48,181);
+  else { fill(UNI_WHITE,seam-39,797,35,181); fill(UNI_RED,seam+4,797,41,181); }
+  band(polo?'#354f94':'#101b37',_uLegY(.057),3);
+  band(UNI_WHITE,_uLegY(.052),33);
+  band('#d5dfec',_uLegY(.015),2);
+  band(polo?UNI_BLUE:UNI_INK,_uLegY(.009),2);
+  ctx.restore();
+  uniformAtlas._c.set(style,canvas);
+  return canvas;
 }
-function buildKartMesh(pal){
+// 奶娃车手身体（LatheGeometry）UV：u=绕身一圈，v=自下而上。把官方图集按 uniformUV 投影上来。
+const LATHE_Y=[0,0,.10,.24,.40,.56,.66,.74,.84,.90,.91];
+function latheY(v){ const k=Math.max(0,Math.min(1,v))*10, i=Math.min(9,Math.floor(k)), f=k-i; return LATHE_Y[i]+(LATHE_Y[i+1]-LATHE_Y[i])*f; }
+function uniformDriverTex(style){
+  if(uniformDriverTex._t && uniformDriverTex._t.has(style)) return uniformDriverTex._t.get(style);
+  if(!uniformDriverTex._t) uniformDriverTex._t=new Map();
+  const polo=style==='polo';
+  const atlas=uniformAtlas(style);
+  const A=atlas.getContext('2d').getImageData(0,0,1024,1024).data;
+  const W=1024,H=1024;
+  const cv=document.createElement('canvas'); cv.width=W; cv.height=H;
+  const g=cv.getContext('2d'); const out=g.createImageData(W,H); const D=out.data;
+  const hexRGB=h=>[parseInt(h.slice(1,3),16),parseInt(h.slice(3,5),16),parseInt(h.slice(5,7),16)];
+  const pants=hexRGB(polo?UNI_BLUE:UNI_INK);
+  const stripes=polo?[[.227,.273,hexRGB(UNI_INK)]]:[[.215,.254,hexRGB(UNI_WHITE)],[.258,.299,hexRGB(UNI_RED)]];
+  const colAX=new Int32Array(W);
+  for(let x=0;x<W;x++){ const u=(x+.5)/W, a=(u<=.5?u:u-1)*2*Math.PI; colAX[x]=Math.max(0,Math.min(1023,Math.round((.5+a/Math.PI*496/1024)*1024))); }
+  const NECK=.655, HEM=.20;
+  const collar=polo?hexRGB(UNI_WHITE):hexRGB(UNI_WHITE), trim=hexRGB(polo?UNI_BLUE:UNI_RED);
+  for(let y=0;y<H;y++){
+    const v=1-(y+.5)/H, by=latheY(v);
+    if(by>=NECK){
+      for(let x=0;x<W;x++){ const i=(y*W+x)*4; D[i]=246;D[i+1]=244;D[i+2]=238;D[i+3]=255; }
+    }else if(by>=NECK-.05){
+      // 领口：白色翻领 + 款式色边
+      const edge=by>NECK-.012 || (by<NECK-.042);
+      const col=edge?trim:(polo?collar:hexRGB(UNI_WHITE));
+      for(let x=0;x<W;x++){ const i=(y*W+x)*4; D[i]=col[0];D[i+1]=col[1];D[i+2]=col[2];D[i+3]=255; }
+    }else if(by>=HEM){
+      const ybody=.33+(by-HEM)/(NECK-.05-HEM)*(.766-.33);
+      const ay=Math.max(0,Math.min(1023,Math.round(_uShirtY(ybody))));
+      const row=ay*1024*4;
+      for(let x=0;x<W;x++){ const si=row+colAX[x]*4, di=(y*W+x)*4; D[di]=A[si];D[di+1]=A[si+1];D[di+2]=A[si+2];D[di+3]=255; }
+    }else{
+      for(let x=0;x<W;x++){
+        const u=(x+.5)/W; let col=pants;
+        for(const base of [.25,.75]) for(const [a0,a1,c] of stripes){
+          const du=Math.abs(((u-base)+1.5)%1-.5);
+          if(du>=a0&&du<=a1) col=c;
+        }
+        const i=(y*W+x)*4; D[i]=col[0];D[i+1]=col[1];D[i+2]=col[2];D[i+3]=255;
+      }
+    }
+  }
+  g.putImageData(out,0,0);
+  const t=new T.CanvasTexture(cv); t.colorSpace=T.SRGBColorSpace; t.anisotropy=4; t.name='校服车手-'+style;
+  uniformDriverTex._t.set(style,t); return t;
+}
+
+function buildKartMesh(pal, palIdx){
+  const style=(palIdx|0)%2===0?'polo':'sleeve';
+  const uniformCol=style==='polo'?0x517fcc:0xf4f6ff;
   const root=new T.Group(); const tilt=new T.Group(); root.add(tilt);
   const mBody=new T.MeshLambertMaterial({color:pal.hex});
   const mDark=new T.MeshLambertMaterial({color:0x262b35});
@@ -736,7 +859,9 @@ function buildKartMesh(pal){
   const mCream=new T.MeshLambertMaterial({color:0xfaf1dd});
   const mMetal=new T.MeshLambertMaterial({color:0xb9c2cc});
   const mDriver=new T.MeshLambertMaterial({color:0xf6f4ee});
-  const mUniform=new T.MeshLambertMaterial({map:uniformTex()});
+  const mUniform=new T.MeshLambertMaterial({map:uniformDriverTex(style)});
+  const mSleeve=new T.MeshLambertMaterial({color:uniformCol});
+  const mCuff=new T.MeshLambertMaterial({color:style==='polo'?0x315b9b:0xdf1037});
   const mBelly=new T.MeshLambertMaterial({color:0xfff0c9});
   const mEyeG=new T.MeshLambertMaterial({color:0x27a844});
   const mEyeP=new T.MeshLambertMaterial({color:0x101418});
@@ -752,8 +877,8 @@ function buildKartMesh(pal){
   add(KART_GEO.bumpF,mDark,0,0.30,1.28,false); add(KART_GEO.bumpR,mDark,0,0.34,-1.10,false);
   add(KART_GEO.seat,mDark,0,0.78,-0.44,false).rotation.x=-0.16;
   add(KART_GEO.rim,mBody,0,0.60,-0.20,false);
-  const sw=add(KART_GEO.wheelSteer,mDark,0,0.84,0.30,false); sw.rotation.x=-0.5;
-  const colm=add(KART_GEO.col,mDark,0,0.68,0.40,false); colm.rotation.x=0.85;
+  const sw=add(KART_GEO.wheelSteer,mDark,0,0.70,0.33,false); sw.rotation.x=-0.5;
+  const colm=add(KART_GEO.col,mDark,0,0.55,0.39,false); colm.rotation.x=0.85;
   add(KART_GEO.exh,mMetal,0.20,0.60,-1.12,false); add(KART_GEO.exh,mMetal,-0.20,0.60,-1.12,false);
   // antenna + flag
   const ant=add(KART_GEO.antenna,mDark,-0.44,1.05,-0.95,false);
@@ -761,17 +886,24 @@ function buildKartMesh(pal){
   // driver 奶娃
   const drv=new T.Group(); drv.position.set(0,0.30,-0.14); drv.scale.setScalar(1.12); tilt.add(drv);
   const body=new T.Mesh(KART_GEO.naiwa, mUniform); body.castShadow=true; drv.add(body);
-  const belly=new T.Mesh(KART_GEO.belly, mBelly); belly.position.set(0,0.30,0.20); belly.scale.set(1,1.15,0.55); drv.add(belly);
+  const belly=new T.Mesh(KART_GEO.belly, mBelly); belly.position.set(0,0.30,0.20); belly.scale.set(1,1.15,0.55); belly.visible=false; drv.add(belly);
   for(const s of [-1,1]){
     const ew=new T.Mesh(KART_GEO.eyeW,mEyeW); ew.position.set(s*0.088,0.79,0.172); drv.add(ew);
     const eg=new T.Mesh(KART_GEO.eyeG,mEyeG); eg.position.set(s*0.088,0.79,0.208); drv.add(eg);
     const ep=new T.Mesh(KART_GEO.eyeP,mEyeP); ep.position.set(s*0.088,0.79,0.234); drv.add(ep);
     // arms reach from the shoulders down to the steering wheel (placed in tilt space)
     const sh=new T.Vector3(s*0.325, 0.30+0.50*1.12, -0.14+0.05*1.12);
-    const hd=new T.Vector3(s*0.155, 0.86, 0.27);
-    const d=hd.clone().sub(sh); const len=d.length();
-    const armMesh=new T.Mesh(new T.CapsuleGeometry(0.052, Math.max(0.02,len-0.104), 4, 8), mDriver);
-    armMesh.position.copy(sh).addScaledVector(d,0.5); armMesh.quaternion.setFromUnitVectors(new T.Vector3(0,1,0), d.normalize()); tilt.add(armMesh);
+    const hd=new T.Vector3(s*0.155, 0.72, 0.295);
+    const d=hd.clone().sub(sh); const len=d.length(); const dir=d.clone().normalize(); const up=new T.Vector3(0,1,0);
+    const sLen=len*(style==='polo'?.44:.86);
+    // 袖子（短袖/长袖按款式）+ 袖口镶边 + 露出的小臂
+    const sleeve=new T.Mesh(new T.CapsuleGeometry(0.054, Math.max(0.02,sLen-0.108), 4, 8), mSleeve);
+    sleeve.position.copy(sh).addScaledVector(dir,sLen/2); sleeve.quaternion.setFromUnitVectors(up,dir); tilt.add(sleeve);
+    const cuffR=new T.Mesh(new T.CylinderGeometry(0.058,0.058,0.032,10), mCuff);
+    cuffR.position.copy(sh).addScaledVector(dir,sLen); cuffR.quaternion.setFromUnitVectors(up,dir); tilt.add(cuffR);
+    const skinLen=Math.max(0.02,len-sLen);
+    const armMesh=new T.Mesh(new T.CapsuleGeometry(0.048, Math.max(0.01,skinLen-0.096), 4, 8), mDriver);
+    armMesh.position.copy(sh).addScaledVector(dir,sLen+skinLen/2); armMesh.quaternion.setFromUnitVectors(up,dir); tilt.add(armMesh);
     const hand=new T.Mesh(KART_GEO.hand,mDark); hand.position.copy(hd); tilt.add(hand);
   }
   const mo=new T.Mesh(KART_GEO.mouth,mDark); mo.position.set(0,0.70,0.215); drv.add(mo);
@@ -863,7 +995,7 @@ function newKart(isPlayer, palIdx, cfg){
     x:0,z:0,h:0,v:0,y:0,vy:0,idx:0,s:0,d:0,prevS:0,totalDist:0,lapCount:0,lapStart:0,lapTimes:[],best:Infinity,
     drift:0,driftDir:0,charge:0,slip:0,boost:0,hitCD:0,padCD:new Float32Array(PADS.length),coins:0,finished:false,finishTime:0,
     stuck:0,spin:0,steerVis:0,aiThrottle:0,wrongT:0 };
-  k.vis=buildKartMesh(k.pal); scene.add(k.vis.root);
+  k.vis=buildKartMesh(k.pal, palIdx); scene.add(k.vis.root);
   return k;
 }
 function placeOnGrid(k, slot){

@@ -187,6 +187,12 @@ header.mh .tag.g{background:#3f7d3a}
       </section>
     </div>
 
+    <section class="pick" style="margin-top:10px">
+      <h3><i style="background:#2f6fb3">3</i>校服款式 · 珠海一中真实校服</h3>
+      <div id="outfitPick" class="chips"></div>
+      <div class="hint" id="outfitInfo"></div>
+    </section>
+
     <div class="routebar">
       <canvas id="minimap" width="296" height="472"></canvas>
       <div class="routeinfo">
@@ -5099,7 +5105,11 @@ const FLOOR_CN = ['一','二','三','四','五'];
 const BKEY = 'zqpk_best_zh3d_v1';
 let best = { overall:null, routes:{} };
 try{ const b=JSON.parse(localStorage.getItem(BKEY)); if(b&&b.routes) best=b; }catch(e){}
-let sel = { b:1, floor:2, room:'立德楼 ③|2|201', dest:'一', dfloor:1 };
+let sel = { b:1, floor:2, room:'立德楼 ③|2|201', dest:'一', dfloor:1 , outfit:'auto' };
+let outfitStyle='sleeve', dressUniform=null;
+function outfitHash(t){ let h=5381; for(let i=0;i<t.length;i++) h=((h<<5)+h+t.charCodeAt(i))>>>0; return h>>>0; }
+function resolveOutfit(){ if(sel.outfit==='polo'||sel.outfit==='sleeve') return sel.outfit; return (outfitHash(sel.room+'|'+sel.floor+'|'+sel.dest+'|'+sel.dfloor)&1)?'polo':'sleeve'; }
+function outfitLabel(v){ return v==='polo'?'夏季蓝白短袖校服':'秋季白底红黑条长袖校服'; }
 const roomsOf=(b,f)=>ROOMS.filter(r=>r.b===b && r.floor===f);
 const floorsOf=b=>{ const s=new Set(); for(const r of ROOMS) if(r.b===b) s.add(r.floor); return [...s].sort((a,b)=>a-b); };
 const getRoom=id=>ROOMS.find(r=>r.id===id);
@@ -5689,6 +5699,271 @@ function parseCampus(raw){
   });
 }
 
+/* ---------- 珠海一中校服（移植自 src/uniform.js · Canvas 贴图图集 + 立体衣片） ---------- */
+const UNI_WHITE='#f4f6ff', UNI_INK='#18264c', UNI_BLUE='#517fcc', UNI_RED='#df1037';
+const uniformTexCache=new Map();
+const uShirtY=y=>20+(.8-y)*1000, uArmY=t=>780-190*t, uLegY=y=>1000-y*540, uLegX=t=>8+1008*t;
+const uniformUV=(angle,y)=>[.5+angle/Math.PI*496/1024, 1-uShirtY(y)/1024];
+const sleeveUV=(side,t)=>[.002+side*.305, 1-uArmY(t)/1024];
+const trouserUV=(turn,y)=>[.31*uLegX(turn)/1024, 1-uLegY(y)/1024];
+function uniformAtlas(style){
+  if(uniformTexCache.has(style)) return uniformTexCache.get(style);
+  const polo=style==='polo';
+  const canvas=document.createElement('canvas'); canvas.width=canvas.height=1024;
+  const ctx=canvas.getContext('2d');
+  const fill=(c,x,y,w,h)=>{ctx.fillStyle=c;ctx.fillRect(x,y,w,h)};
+  function line(c,width,...points){ ctx.strokeStyle=c;ctx.lineWidth=width;ctx.beginPath();
+    points.forEach(([x,y])=>ctx.lineTo(x,y));ctx.stroke(); }
+  const band=(c,y,h)=>fill(c,0,y,1024,h);
+  band('#fff',0,1024);
+  const base=polo?UNI_BLUE:UNI_WHITE;
+  band(base,5,552);
+  if(polo){
+    band(UNI_WHITE,5,uShirtY(.626)-5);
+    band(UNI_INK,uShirtY(.626),5);
+    band('#6799e4',uShirtY(.621),22);
+    band(UNI_WHITE,uShirtY(.599),17);
+    for(const s of [-1,1]){
+      fill(UNI_BLUE,512+s*249-16,5,32,187);
+      fill(UNI_INK,512+s*249-7,5,14,188);
+    }
+    fill('#becde2',494,42,36,116);
+    fill(UNI_WHITE,497,42,30,114);
+    fill(UNI_INK,504,52,6,104);
+    fill(UNI_BLUE,516,52,5,104);
+    for(const y of [106,137]){ ctx.fillStyle='white';ctx.beginPath();ctx.arc(512,y,4.1,0,2*Math.PI);ctx.fill(); }
+  }else{
+    // Navy over scarlet on the body, reversed on the sleeves.
+    for(let x=0;x<1024;x++){
+      const a=Math.abs(x-512)/496;
+      const y=uShirtY(.593-.069*Math.min(1,a*2)+.084*Math.max(0,2*a-1));
+      fill(UNI_INK,x,y,1,36); fill(UNI_RED,x,y+35,1,36);
+    }
+    for(const s of [-1,1]){
+      const x=512+s*169;
+      line('#b7c6db',7,[x,394],[x+s*26,330]);
+      line(UNI_WHITE,4,[x,394],[x+s*26,330]);
+      line('#ccd3e4',2,[512+s*114,66],[512+s*170,122],[512+s*216,245]);
+    }
+    fill('#a7b7cc',504,12,16,485);
+    fill('#f9fbff',506,12,12,485);
+    fill('#bbc5d5',511,12,2,485);
+    for(let i=48;i<463;i+=4)fill('#9baac3',509,i,6,1.4);
+    fill('#7386a3',507,71,10,18);fill('#e6eef8',509,73,6,13);
+    band('#d5deeb',uShirtY(.356),28);
+    for(let i=0;i<1024;i+=4)fill('#e6edf7',i,uShirtY(.356),1,21);
+    band(UNI_RED,uShirtY(.335),7);
+  }
+  // Small chest embroidery on the wearer's left — both summer and winter kits.
+  {
+    ctx.fillStyle=UNI_RED; ctx.beginPath(); ctx.moveTo(574,173);
+    ctx.quadraticCurveTo(605,168,611,153); ctx.quadraticCurveTo(614,175,581,180); ctx.fill();
+    ctx.fillStyle=UNI_INK; ctx.textAlign='center'; ctx.font='bold 11px "Microsoft YaHei",sans-serif';
+    ctx.fillText('珠海一中',594,194,48);
+  }
+  for(const s of [-1,1]){
+    const x=512+s*258;
+    const shade=ctx.createLinearGradient(x-101,0,x+101,0);
+    shade.addColorStop(0,'#10284900'); shade.addColorStop(.5,'#10284923'); shade.addColorStop(1,'#10284900');
+    fill(shade,x-101,24,202,466);
+  }
+  const hem=uShirtY(.346);
+  if(polo){ band('#315b9b',hem,1.6); band('#7da5e4',hem+3,1.6); }
+  // Sleeves: u=0 is the outside of each arm.
+  ctx.save(); ctx.scale(.31,1);
+  const cuff=uArmY(polo?.425:.079);
+  band(UNI_WHITE,574,cuff-574);
+  if(polo){
+    fill(UNI_BLUE,0,575,124,cuff-575); fill(UNI_INK,102,575,23,cuff-575);
+    band('#bbceea',cuff-7,2); band('#4671b3',cuff-3,3);
+  }else{
+    band(UNI_RED,uArmY(.666),17); band(UNI_INK,uArmY(.666)+17,17);
+    band('#c5d1e3',cuff-15,3); band(UNI_RED,cuff-5,5);
+  }
+  // Trousers.
+  band(polo?UNI_BLUE:UNI_INK,797,181);
+  const seam=uLegX(.25);
+  if(polo) fill(UNI_INK,seam-24,797,48,181);
+  else { fill(UNI_WHITE,seam-39,797,35,181); fill(UNI_RED,seam+4,797,41,181); }
+  band(polo?'#354f94':'#101b37',uLegY(.057),3);
+  band(UNI_WHITE,uLegY(.052),33);
+  band('#d5dfec',uLegY(.015),2);
+  band(polo?UNI_BLUE:UNI_INK,uLegY(.009),2);
+  ctx.restore();
+  uniformTexCache.set(style,canvas);
+  return canvas;
+}
+function uniformTexture(style){
+  if(uniformTexture._tex && uniformTexture._tex.has(style)) return uniformTexture._tex.get(style);
+  if(!uniformTexture._tex) uniformTexture._tex=new Map();
+  const t=new T.CanvasTexture(uniformAtlas(style));
+  t.colorSpace=T.SRGBColorSpace; t.anisotropy=4; t.name='校服-'+style;
+  uniformTexture._tex.set(style,t); return t;
+}
+// 奶娃身材剖面（同 src/frog.js）
+const FROG_PROFILE=[
+  [.227,.001,.001,-.005],[.231,.073,.085,.008],[.246,.122,.142,.012],
+  [.279,.169,.181,.017],[.344,.212,.219,.020],[.419,.232,.231,.030],
+  [.493,.227,.228,.028],[.573,.205,.207,.022],[.647,.182,.172,.008],
+  [.703,.151,.139,.001],[.765,.115,.109,.012],[.811,.103,.099,.028],
+  [.855,.102,.101,.046],[.891,.108,.108,.060],[.924,.105,.100,.065],
+  [.957,.09,.084,.066],[.981,.065,.061,.066],[.995,.037,.035,.066],[1,.0001,.0001,.066]
+];
+const frogCurve=new T.CatmullRomCurve3(FROG_PROFILE.map(([y,x,d])=>new T.Vector3(x,y,d)),false,'catmullrom',.5);
+const frogOffsets=new T.CatmullRomCurve3(FROG_PROFILE.map(([y,,,z])=>new T.Vector3(z,y,0)),false,'catmullrom',.5);
+function frogAtHeight(y){ let lo=0,hi=1; for(let i=0;i<24;i++){ const t=(lo+hi)*.5; if(frogCurve.getPoint(t).y<y)lo=t; else hi=t; } return (lo+hi)*.5; }
+function frogSection(y){ const t=frogAtHeight(y), p=frogCurve.getPoint(t); return [p.x, frogOffsets.getPoint(t).x, p.z]; }
+const uniPatterns=new Map();
+function cutShirt(style,compact,section,pattern){
+  const key=pattern+'/'+style+compact;
+  if(uniPatterns.has(key)) return uniPatterns.get(key).clone();
+  const polo=style==='polo', verts=[], rgb=[], uv=[], faces=[];
+  const columns=88;
+  let rings;
+  // 与 src/frog.js 相同的剖面取样：sample(y) -> [width, depthCentre, depthRadius]
+  function point(a,y,depth){
+    const [x,z,d]=section(y);
+    return [(x+depth)*Math.sin(a), y, z+(d+depth)*Math.cos(a)];
+  }
+  function strip(n,rows,sample){
+    for(let j=0;j<rows.length;j++) for(let i=0;i<=n;i++){
+      const [a,y,d,c,paint]=sample(i/n,rows[j]);
+      const p=point(a,y,d);
+      const k=verts.length/3;
+      verts.push(p[0],p[1],p[2]);
+      rgb.push(c.r,c.g,c.b);
+      uv.push(...(paint?uniformUV(a,y):[.5,.008]));
+      if(i<n&&j+1<rows.length) faces.push(k,k+1,k+n+1,k+1,k+n+2,k+n+1);
+    }
+  }
+  const hem=polo?.326:.328, top=polo?.746:.766;
+  const steps=36;
+  const rows=[[-.002,-.007],[0,.013],[.004,.017],[.022,.017],[.029,.021]];
+  for(let i=1;i<=steps;i++) rows.push([.029+(top-hem-.029)*i/steps,.014]);
+  rows.push([top-hem+.002,.001]);
+  strip(columns,rows,(u,[h,d])=>{
+    const a=Math.PI*(2*u-1), y=hem+h;
+    const fold=(.0026*Math.cos(14*a+.45)+.0017*Math.cos(23*a))*Math.max(0,1-h/.17);
+    const shading=(.975+fold*13)*(h<.004?.85:1)*(1-.14*T.MathUtils.smoothstep(y,.69,top));
+    return [a, y+Math.sin(4*a)*.002, d+fold, new T.Color(shading,shading,shading), true];
+  });
+  const linen=new T.Color(UNI_WHITE), shade=new T.Color('#b1bfd6'), trim=new T.Color(polo?UNI_BLUE:UNI_RED), dark=new T.Color(UNI_INK);
+  const bands=polo?[[0,shade],[.08,linen],[.69,linen],[.7,trim],[.77,trim],[.78,linen],[1,linen]]:
+    [[0,shade],[.1,linen],[.8,linen],[.82,trim],[.91,trim],[.93,linen],[1,linen]];
+  strip(columns,bands,(u,[v,c])=>{
+    const a=(u-.5)*(2*Math.PI-(polo?.298:.064));
+    const y=top-.033+v*(polo?.056:.05)-.011*Math.max(0,-Math.cos(a))**8;
+    return [a+Math.PI, y, .019+.005*Math.sin(Math.PI*v), c];
+  });
+  if(polo) for(const sign of [-1,1]){
+    const edges=[[0,shade],[.04,linen],[.095,linen],[.10,dark],[.137,dark],[.14,linen],[.195,linen],[.20,trim],[.26,trim],[.27,linen],[1,linen]];
+    strip(32,edges,(u,[v,c])=>{
+      const k=sign>0?u:1-u;
+      const a=.065+k*1.61;
+      const low=.688+.035*k-.031*Math.max(0,1-Math.abs(k-.23)/.23);
+      const high=.752+.011*Math.min(1,k*2);
+      return [sign*(a+.15*(1-v)*(1-k)), T.MathUtils.lerp(low,high,v), .034-.007*v+.006*Math.sin(Math.PI*v), c];
+    });
+  }
+  const geo=new T.BufferGeometry();
+  geo.setAttribute('position',new T.Float32BufferAttribute(verts,3));
+  geo.setAttribute('color',new T.Float32BufferAttribute(rgb,3));
+  geo.setAttribute('uv',new T.Float32BufferAttribute(uv,2));
+  geo.setIndex(faces); geo.computeVertexNormals();
+  uniPatterns.set(key,geo);
+  return geo.clone();
+}
+// 腿：GLB 导出时一圈 52 列没有并缝，复制第 0 列做回接缝，裤侧条才不会被拉花
+function addLegSeam(mesh){
+  const g=mesh.geometry, cols=52, rows=Math.round(g.attributes.position.count/cols)-1;
+  const ng=new T.BufferGeometry();
+  for(const name of ['position','normal','color']){
+    const src=g.attributes[name], itemSize=src.itemSize, arr=new Float32Array((rows+1)*(cols+1)*itemSize);
+    for(let r=0;r<=rows;r++) for(let c=0;c<=cols;c++){
+      const sc=c<cols?c:0, si=(r*cols+sc)*itemSize, di=(r*(cols+1)+c)*itemSize;
+      for(let k=0;k<itemSize;k++) arr[di+k]=src.array[si+k];
+    }
+    ng.setAttribute(name,new T.BufferAttribute(arr,itemSize));
+  }
+  for(const name of ['skinIndex','skinWeight']){
+    if(!g.attributes[name]) continue;
+    const src=g.attributes[name], itemSize=src.itemSize, Ctor=src.array.constructor;
+    const arr=new Ctor((rows+1)*(cols+1)*itemSize), arr2=src.array;
+    for(let r=0;r<=rows;r++) for(let c=0;c<=cols;c++){
+      const sc=c<cols?c:0, si=(r*cols+sc)*itemSize, di=(r*(cols+1)+c)*itemSize;
+      for(let k=0;k<itemSize;k++) arr[di+k]=arr2[si+k];
+    }
+    ng.setAttribute(name,new T.BufferAttribute(arr,itemSize,src.normalized));
+  }
+  const oldIdx=g.index.array, idx=[];
+  for(let t=0;t<oldIdx.length;t+=3){
+    const tri=[oldIdx[t],oldIdx[t+1],oldIdx[t+2]].map(p=>({r:Math.floor(p/cols), c:p%cols}));
+    const wrap=tri.some(v=>v.c===cols-1);
+    for(const v of tri){
+      const c=wrap&&v.c===0?cols:v.c;
+      idx.push(v.r*(cols+1)+c);
+    }
+  }
+  ng.setIndex(idx);
+  mesh.geometry=ng;
+  return {cols:cols+1, rows};
+}
+function tailorNaiwa(torso,root,skin,section){
+  const garments=new Map(), limbs=[];
+  for(const sign of [-1,1]) for(const kind of ['Arm','Leg']){
+    const mesh=root.getObjectByName(kind+(sign>0?'L':'R'));
+    const arm=kind==='Arm';
+    let n, rows;
+    if(arm){ n=mesh.geometry.userData.rowStride||44; rows=mesh.geometry.attributes.position.count/n-1; }
+    else { const r=addLegSeam(mesh); n=r.cols; rows=r.rows; }
+    const position=mesh.geometry.attributes.position;
+    const uv=new T.BufferAttribute(new Float32Array(position.count*2),2);
+    for(let i=0;i<position.count;i++){
+      const t=Math.floor(i/n)/rows;
+      if(arm){
+        const side=Math.acos(T.MathUtils.clamp(sign*Math.sin(i%n*2*Math.PI/n),-1,1))/Math.PI;
+        uv.setXY(i,...sleeveUV(side,t));
+      }else{
+        const turn=(i%n)/(n-1);
+        uv.setXY(i,...trouserUV(sign>0?turn:1-turn,position.getY(i)));
+      }
+    }
+    mesh.geometry.setAttribute('uv',uv);
+    limbs.push({arm,n,rows,mesh});
+  }
+  const g=root.getObjectByName('Silhouette').geometry;
+  const bodyUV=new T.BufferAttribute(new Float32Array(g.attributes.position.count*2),2);
+  for(let i=0;i<bodyUV.count;i++) bodyUV.setXY(i,.5,.008);
+  g.setAttribute('uv',bodyUV);
+  return style=>{
+    for(const mesh of garments.values()) mesh.visible=false;
+    const texture=style?uniformTexture(style):null;
+    if(!!skin.map!==!!texture) skin.needsUpdate=true;
+    skin.map=texture;
+    if(!style) return;
+    if(!garments.has(style)){
+      const piece=new T.Mesh(cutShirt(style,false,section,'frog'),skin);
+      piece.name='Uniform-'+style; piece.castShadow=true; piece.receiveShadow=false;
+      torso.add(piece); garments.set(style,piece);
+    }
+    garments.get(style).visible=true;
+    const pants=new T.Color(style==='polo'?UNI_BLUE:UNI_INK);
+    const {position,color:bodyColor}=g.attributes;
+    for(let i=0;i<position.count;i++) if(position.getY(i)<.46) bodyColor.setXYZ(i,pants.r,pants.g,pants.b);
+    bodyColor.needsUpdate=true;
+    for(const {arm,n,rows,mesh} of limbs){
+      const attr=mesh.geometry.attributes.color;
+      for(let i=0;i<attr.count;i++){
+        const t=Math.floor(i/n)/rows;
+        if(arm&&t<(style==='polo'?.425:.079)) continue;
+        const k=arm?1:.96-.25*T.MathUtils.smoothstep(t,.58,.97);
+        attr.setXYZ(i,k,k,k);
+      }
+      attr.needsUpdate=true;
+    }
+  };
+}
+
 /* ---------- 奶娃（naiwa.glb） ---------- */
 async function loadNaiwa(buf){
   const loader=new window.GLTFLoader();
@@ -5711,6 +5986,10 @@ async function loadNaiwa(buf){
     else { a.setLoop(T.LoopRepeat, Infinity); }
     acts[clip.name]=a;
   }
+  const _skin=model.getObjectByName('Silhouette').material;
+  dressUniform=tailorNaiwa(model.getObjectByName('Pear'),model,_skin,frogSection);
+  outfitStyle=resolveOutfit();
+  dressUniform(outfitStyle);
   charRoot.scale.setScalar(1.16);
   charRoot.visible=false;
   curAnimName='';
@@ -6225,6 +6504,7 @@ function startRun(){
   obs=lv.obs; pk=lv.pk;
   resultShown=false; curResult=null; finishT=0; goFlashT=0;
   _hudC.score=-1; _hudC.books=-1; _hudC.hearts=-1; _hudC.dist=-1; _hudC.fill=-9; _hudC.route='';
+  outfitStyle=resolveOutfit(); if(dressUniform) dressUniform(outfitStyle);
   buildRunWorld();
   $('#menu').classList.add('hidden'); $('#result').classList.add('hidden'); $('#pause').classList.add('hidden');
   $('#hud').classList.remove('hidden'); $('#pad').classList.remove('hidden');
@@ -6526,6 +6806,15 @@ function refreshMenu(){
     df.appendChild(el);
   }
   $('#destInfo').innerHTML=`终点已选：<b>${CAN_INFO[sel.dest].name} ${sel.dfloor}F 打饭窗口</b><br>${DIFF[sel.dfloor].desc}`;
+  const op=$('#outfitPick'); if(op){ op.innerHTML='';
+    const opts=[['auto','自动（按路线定）'],['polo','夏季 · 蓝白短袖'],['sleeve','秋季 · 白底红黑条长袖']];
+    for(const [k,txt] of opts){
+      const el=document.createElement('button'); el.className='chip'+(sel.outfit===k?' on':''); el.textContent=txt;
+      el.onclick=()=>{ Snd.resume(); Snd.click(); sel.outfit=k; refreshMenu(); };
+      op.appendChild(el);
+    }
+    const oi=$('#outfitInfo'); if(oi) oi.innerHTML=`奶娃已经换上珠海一中真实校服贴图（Canvas 图集，两种款式）：<b>${outfitLabel(resolveOutfit())}</b>${sel.outfit==='auto'?'（自动）':''} · 红标“珠海一中”、领口、袖口、藏青/蓝运动裤侧条都在。`;
+  }
   previewTrack=buildTrack(room, sel.dest, sel.dfloor);
   menuS=0; camInit=false;
   renderRouteInfo();
@@ -6723,6 +7012,7 @@ async function boot(){
     get groundY(){ return tr&&P? +ty(tr,P.s).toFixed(2) : 0; },
     teleport(s){ if(P&&tr){ P.s=clamp(s,0,tr.total); P.dist=P.s-tr.startS; camInit=false; } },
     buildTrack, genLevel, DATA:D, hold(v){ DBG_HOLD=!!v; },
+    get outfit(){ return { sel: sel.outfit, dressed: outfitStyle }; }, setOutfit(v){ sel.outfit = v; refreshMenu(); outfitStyle = resolveOutfit(); if(dressUniform) dressUniform(outfitStyle); return outfitStyle; }, dress(v){ outfitStyle = v||outfitStyle; if(dressUniform) dressUniform(outfitStyle); return outfitStyle; },
     get char(){ return charRoot? {pos:charRoot.position.toArray().map(v=>+v.toFixed(2)), scale:charRoot.scale.x, vis:charRoot.visible, modelVis:charModel?charModel.visible:null, yaw:+charYaw.rotation.y.toFixed(2)}:null; },
     get dbg(){ return { state, tris:renderer.info.render.triangles, calls:renderer.info.render.calls,
       cam:camera.position.toArray().map(v=>+v.toFixed(1)), charY:charRoot?+charRoot.position.y.toFixed(2):null,
