@@ -141,7 +141,8 @@ export function thirdPerson(scene,{world,actor,motor}){
     else if(reach>1.04)closeView=false;
     root.visible=!closeView;
     shadow.visible=shadow.visible&&!closeView;
-    const targetFov=first?eyeFov:58+(ride?ride.speed*10:0)+near*18+indoorMix*6*(1-near);
+    const portraitFov=aspect<.9?clamp((.9-aspect)*32,0,14):0;
+    const targetFov=first?eyeFov:58+portraitFov+(ride?ride.speed*10:0)+near*18+indoorMix*6*(1-near);
     const fovRate=ride&&!first&&!near?18:13;
     const fov=spawn||changed?targetFov:T.MathUtils.lerp(camera.fov,targetFov,1-Math.exp(-dt*fovRate));
     const finalFov=Math.abs(targetFov-fov)<.05?targetFov:fov;

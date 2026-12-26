@@ -160,7 +160,7 @@ export function campusWater(renderer,scene,coarse){
     const limit=coarse?(moving?192:256):(moving?320:512);
     const scale=limit/Math.max(aspect,1);
     const w=Math.max(1,Math.round(aspect*scale)),h=Math.max(1,Math.round(scale));
-    const sameScene=cached?.entry===entry&&cached.night===state.night&&cached.trees===state.trees&&cached.winter===state.winter;
+    const sameScene=cached?.entry===entry&&cached.night===state.night&&cached.atmosphere===state.atmosphere&&cached.trees===state.trees&&cached.winter===state.winter;
     if(sameScene&&cached.target.width===w&&cached.target.height===h&&
        cached.view.equals(camera.matrixWorld)&&cached.projection.equals(camera.projectionMatrix))return useReflection(now,state.shoot);
     // The cached projection still maps world points during a turn or zoom.
@@ -214,7 +214,7 @@ export function campusWater(renderer,scene,coarse){
        reflectInstances(mirror,range,()=>renderer.render(scene,mirror));
        capture.matrix.multiplyMatrices(borderMatrix,mirrorProjection);
        capture.view.copy(camera.matrixWorld);capture.projection.copy(camera.projectionMatrix);
-       Object.assign(capture,{entry,night:state.night,trees:state.trees,winter:state.winter,time:now});
+       Object.assign(capture,{entry,night:state.night,atmosphere:state.atmosphere,trees:state.trees,winter:state.winter,time:now});
        previous=reusable&&!state.shoot?cached:null;cached=capture;
        return useReflection(now,state.shoot)
     }catch(error){

@@ -321,7 +321,7 @@ export function optimize(s,R,shades,forest,scene){
  function before(camera,section,moving,avatar,waterState){
     if(afterShadow)R.info.render.frame++;
     afterShadow=R.shadowMap.enabled&&R.shadowMap.needsUpdate;
-    depth.visible=!section&&R.domElement.width*R.domElement.height>1700000;
+    depth.visible=!section&&!waterState?.lowQuality&&R.domElement.width*R.domElement.height>1700000;
     const shadow=R.shadowMap.needsUpdate;
     frustum.setFromProjectionMatrix(proj.multiplyMatrices(camera.projectionMatrix,camera.matrixWorldInverse));
     for(const {o,box,bounds,base} of solid){

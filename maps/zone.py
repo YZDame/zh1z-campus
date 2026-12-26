@@ -14,6 +14,32 @@ import zipfile
 HERE = Path(__file__).resolve().parent
 ZONES = json.loads((HERE / "zones.json").read_bytes())
 EDIT, REF, ADD, DROP = "01 编辑", "02 参考（锁定）", "03 新增", "04 申请删除"
+SOFT_OBJECT_FACES = 30000
+SOFT_TOTAL_FACES = 60000
+SOFT_NEW_MATERIALS = 8
+
+
+def summarize_budget(changes, baseline_palette=None):
+    """Return face/material counts and soft budget warnings without rejecting edits."""
+    known = baseline_palette or {}
+    total_faces = 0
+    new_materials = set()
+    warnings = []
+    for name, item in changes.items():
+        if item.get('action') == 'delete':
+            continue
+        faces = len(item.get('geometry', {}).get('faces', []))
+        total_faces += faces
+        if faces > SOFT_OBJECT_FACES:
+            warnings.append(f"{name} 面数 {faces} 超过单物体软上限 {SOFT_OBJECT_FACES}")
+        for mat in item.get('materials', []):
+            if mat and mat not in known:
+                new_materials.add(mat)
+    if total_faces > SOFT_TOTAL_FACES:
+        warnings.append(f"本次合计面数 {total_faces} 超过分区软上限 {SOFT_TOTAL_FACES}")
+    if len(new_materials) > SOFT_NEW_MATERIALS:
+        warnings.append(f"新增材质数 {len(new_materials)} 超过软上限 {SOFT_NEW_MATERIALS}")
+    return dict(total_faces=total_faces, new_materials=sorted(new_materials), warnings=warnings)
 
 
 def encoded(value):
@@ -306,9 +332,13 @@ def cli():
         patch = tmp/'changes.json'
         run('check',args.submission.resolve(),meta,patch)
         changes = json.loads(patch.read_bytes())
+        budget = summarize_budget(changes, baseline['palette'])
         report = dict(zone=json.loads(meta.read_bytes())['zone'],submission=digest(args.submission.read_bytes()),
                       changes={n:dict(action=c['action'], faces=len(c.get('geometry',{}).get('faces',[])),
-                                      materials=c.get('materials',[])) for n,c in changes.items()})
+                                      materials=c.get('materials',[])) for n,c in changes.items()},
+                      budget=budget)
+        for warning in budget['warnings']:
+            print('预算提醒：' + warning)
         if args.cmd == 'merge':
             removed = [n for n,c in changes.items() if c['action'] == 'delete']
             need(not removed or args.approve_deletions, '请先审核删除请求 ' + str(removed))

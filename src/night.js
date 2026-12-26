@@ -2,6 +2,7 @@
 import * as T from 'three';
 import {rooms} from './campus-data.js';
 import {plan} from './campus-data.js';
+import {ATMOSPHERE,applyDaySkyUniforms} from './atmosphere.js';
 
 // Two bytes per 25 cm cell, room switch and falloff. Sampling a room by floor keeps opposite sides
 // of a partition, slabs and neighbouring windows independent of each other.
@@ -197,7 +198,9 @@ if(nightOn){
   else if(role==6.){
      // Textured, non-enterable buildings have only a few lit bays.
      vec3 bay=floor(vec3(p.xy*.126,p.z/3.74));
-     float row=fract(sin(dot(bay,vec3(12.31,71.91,31.16)))*4393.);
+     vec3 bh=fract(bay*vec3(.1031,.1030,.0973));
+     bh+=dot(bh,bh.yzx+33.33);
+     float row=fract((bh.x+bh.y)*bh.z);
      if(room==0.&&row>.8)outgoingLight+=diffuseColor.rgb*vec3(.48,.22,.089);
   }else if(role==7.){
      float wave=.5+.5*sin(28.*p.y+2.1*sin(4.*p.x+sin(p.y*3.))+2.*sin(7.*p.y+p.x));
@@ -286,35 +289,42 @@ void main(){
 
 export function nightScene({renderer,scene,daySky,sun,hemi,mist,shades,floor}){
  const uniforms={nightOn:{value:false},roomGrid:{value:null},lightGrid:{value:null}};
- let lamps,ready=false;
+ let lamps,ready=false,currentKey=null;
  const nightSky=new T.ShaderMaterial({side:T.BackSide,depthWrite:false,vertexShader:daySky.material.vertexShader,fragmentShader:skyFragment});
  const daylight=daySky.material;
- const saved={hemi:hemi.color.clone(),ground:hemi.groundColor.clone(),power:hemi.intensity,
-   sun:sun.color.clone(),direct:sun.intensity,mist:mist.color.clone(),density:mist.density,
-   background:renderer.getClearColor(new T.Color()),floor:floor.material.color.clone()};
  function init(){
-   const field=makeLightField(renderer);
-   lamps=field.lamps;scene.add(lamps);
-   uniforms.roomGrid.value=makeRooms();uniforms.lightGrid.value=field.tex;
-   const seen=new Set();
-   for(const [obj,colour,white] of shades)for(const mat of [colour,white]){
-      if(seen.has(mat))continue;
-      seen.add(mat);
-      connect(mat,uniforms,!!obj.geometry.attributes.coating)
-   }
-   ready=true
+    const field=makeLightField(renderer);
+    lamps=field.lamps;scene.add(lamps);
+    uniforms.roomGrid.value=makeRooms();uniforms.lightGrid.value=field.tex;
+    const seen=new Set();
+    for(const [obj,colour,white] of shades)for(const mat of [colour,white]){
+       if(seen.has(mat))continue;
+       seen.add(mat);
+       connect(mat,uniforms,!!obj.geometry.attributes.coating)
+    }
+    ready=true
  }
- return (on,section)=>{
-    if(on&&!ready)init();
-    if(lamps)lamps.visible=on&&!section;
-    if(uniforms.nightOn.value===on)return;
-    uniforms.nightOn.value=on;
-    daySky.material=on?nightSky:daylight;
-    renderer.setClearColor(on?0x192941:saved.background);
-    hemi.color.set(on?0x8cb6ff:saved.hemi);hemi.groundColor.set(on?0x8092dc:saved.ground);
-    hemi.intensity=on?.303:saved.power;
-    sun.color.set(on?0x9abaff:saved.sun);sun.intensity=on?.263:saved.direct;
-    floor.material.color.set(on?0x435775:saved.floor);
-    mist.color.set(on?0x26395a:saved.mist);mist.density=on?.00345:saved.density;
+ return (mode,section)=>{
+    const key=typeof mode==='string'&&ATMOSPHERE[mode]?mode:(mode?'night':'day');
+    const preset=ATMOSPHERE[key];
+    const lightsOn=preset.lightsOn;
+    if(lightsOn&&!ready)init();
+    if(lamps)lamps.visible=lightsOn&&!section;
+    if(currentKey===key)return;
+    currentKey=key;
+    uniforms.nightOn.value=lightsOn;
+    daySky.material=preset.starSky?nightSky:daylight;
+    if(!preset.starSky)applyDaySkyUniforms(daylight,preset);
+    renderer.setClearColor(preset.clear);
+    hemi.color.set(preset.hemiSky);hemi.groundColor.set(preset.hemiGround);
+    hemi.intensity=preset.hemiIntensity;
+    sun.color.set(preset.sunColor);sun.intensity=preset.sunIntensity;
+    floor.material.color.set(preset.floor);
+    mist.color.set(preset.fogColor);mist.density=preset.fogDensity;
+    const [sx,sy,sz]=preset.sunPos;
+    if(sun.position.x!==sx||sun.position.y!==sy||sun.position.z!==sz){
+       sun.position.set(sx,sy,sz);
+       renderer.shadowMap.needsUpdate=true
+    }
  }
 }
