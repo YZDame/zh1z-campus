@@ -485,9 +485,12 @@ hand.rotation.set(.028+kick*(slot?1.2:.42),.165*(1-scope),-.045-lower*2.5)
 flash.visible=spark.visible=kick>.052;beacon.rotation.y=clock*3
 cross.textContent=marker>0?'×':'+';hit.style.boxShadow=damage>0?'inset 0 0 95px #ff3828':'none';if(drawTouch)drawTouch(prog);R.render(S,C)
 }
-start.disabled=false;start.textContent="进入对局　→";function lockPointer(){try{let r=D.requestPointerLock();if(r&&r.catch)r.catch(()=>{start.textContent='再点一次继续 →'})}catch(e){start.textContent='再点一次继续 →'}}
-start.onclick=()=>{audioStart();if(touch){if(roundEnd)reset();active=true;melody([392,587]);menu.style.display='none'}else lockPointer()}
-document.onpointerlockchange=()=>{if(touch)return;if(document.pointerLockElement===D){if(roundEnd)reset();active=true;melody([392,587]);menu.style.display='none'}else{active=false;held=aim=false;for(let k in keys)delete keys[k];show()}}
+start.disabled=false;start.textContent="进入对局　→";let softLock=false
+function beginPlay(){if(roundEnd)reset();active=true;melody([392,587]);menu.style.display='none'}
+function lockPointer(){softLock=false;let fallback=()=>{if(active)return;softLock=true;beginPlay()};try{let r=D.requestPointerLock();if(r&&r.catch)r.catch(fallback)}catch(e){fallback()}setTimeout(()=>{if(!active&&document.pointerLockElement!==D)fallback()},400)}
+document.onpointerlockerror=()=>{if(!active){softLock=true;beginPlay()}}
+start.onclick=()=>{audioStart();if(touch){beginPlay()}else lockPointer()}
+document.onpointerlockchange=()=>{if(touch)return;if(document.pointerLockElement===D){softLock=false;beginPlay()}else{if(softLock)return;active=false;held=aim=false;for(let k in keys)delete keys[k];show()}}
 window.onmousemove=e=>{if(active&&!touch){yaw-=e.movementX*.0023*(1-.4*scope);pitch=Math.max(-1.35,Math.min(1.35,pitch-e.movementY*.0023*(1-.4*scope)))}}
 window.oncontextmenu=e=>e.preventDefault()
 window.onmousedown=e=>{if(!active||touch)return;if(e.button===0){held=true;shoot()}if(e.button===2)aim=true}
