@@ -154,25 +154,179 @@ tube(gun,steel,-.093,-.121,-.07,.048,.33).rotation.y=-.31
 tube(gun,gold,-.058,-.107,-.195,.052,.036)
 for(let j=0;j<4;j++)plate(-.039,-.044,-.207-j*.024,.043,.097,.021,dark)
 let flash=mesh(gun,new T.OctahedronGeometry(.062),0xffdf76,0,.02,-.54,false)
+/* ---------- 珠海一中真实校服（移植自 src/uniform.js 的 Canvas 图集） ---------- */
+const UNI_WHITE='#f4f6ff', UNI_INK='#18264c', UNI_BLUE='#517fcc', UNI_RED='#df1037';
+const _uShirtY=y=>20+(.8-y)*1000, _uArmY=t=>780-190*t, _uLegY=y=>1000-y*540, _uLegX=t=>8+1008*t;
+function uniformAtlas(style){
+  if(uniformAtlas._c && uniformAtlas._c.has(style)) return uniformAtlas._c.get(style);
+  if(!uniformAtlas._c) uniformAtlas._c=new Map();
+  const polo=style==='polo';
+  const canvas=document.createElement('canvas'); canvas.width=canvas.height=1024;
+  const ctx=canvas.getContext('2d');
+  const fill=(c,x,y,w,h)=>{ctx.fillStyle=c;ctx.fillRect(x,y,w,h)};
+  function line(c,width,...points){ ctx.strokeStyle=c;ctx.lineWidth=width;ctx.beginPath();
+    points.forEach(([x,y])=>ctx.lineTo(x,y));ctx.stroke(); }
+  const band=(c,y,h)=>fill(c,0,y,1024,h);
+  band('#fff',0,1024);
+  const base=polo?UNI_BLUE:UNI_WHITE;
+  band(base,5,552);
+  if(polo){
+    band(UNI_WHITE,5,_uShirtY(.626)-5);
+    band(UNI_INK,_uShirtY(.626),5);
+    band('#6799e4',_uShirtY(.621),22);
+    band(UNI_WHITE,_uShirtY(.599),17);
+    for(const s of [-1,1]){
+      fill(UNI_BLUE,512+s*249-16,5,32,187);
+      fill(UNI_INK,512+s*249-7,5,14,188);
+    }
+    fill('#becde2',494,42,36,116);
+    fill(UNI_WHITE,497,42,30,114);
+    fill(UNI_INK,504,52,6,104);
+    fill(UNI_BLUE,516,52,5,104);
+    for(const y of [106,137]){ ctx.fillStyle='white';ctx.beginPath();ctx.arc(512,y,4.1,0,2*Math.PI);ctx.fill(); }
+  }else{
+    for(let x=0;x<1024;x++){
+      const a=Math.abs(x-512)/496;
+      const y=_uShirtY(.593-.069*Math.min(1,a*2)+.084*Math.max(0,2*a-1));
+      fill(UNI_INK,x,y,1,36); fill(UNI_RED,x,y+35,1,36);
+    }
+    for(const s of [-1,1]){
+      const x=512+s*169;
+      line('#b7c6db',7,[x,394],[x+s*26,330]);
+      line(UNI_WHITE,4,[x,394],[x+s*26,330]);
+      line('#ccd3e4',2,[512+s*114,66],[512+s*170,122],[512+s*216,245]);
+    }
+    fill('#a7b7cc',504,12,16,485);
+    fill('#f9fbff',506,12,12,485);
+    fill('#bbc5d5',511,12,2,485);
+    for(let i=48;i<463;i+=4)fill('#9baac3',509,i,6,1.4);
+    fill('#7386a3',507,71,10,18);fill('#e6eef8',509,73,6,13);
+    band('#d5deeb',_uShirtY(.356),28);
+    for(let i=0;i<1024;i+=4)fill('#e6edf7',i,_uShirtY(.356),1,21);
+    band(UNI_RED,_uShirtY(.335),7);
+  }
+  // 胸前红标 + “珠海一中”刺绣
+  ctx.fillStyle=UNI_RED; ctx.beginPath(); ctx.moveTo(574,173);
+  ctx.quadraticCurveTo(605,168,611,153); ctx.quadraticCurveTo(614,175,581,180); ctx.fill();
+  ctx.fillStyle=UNI_INK; ctx.textAlign='center'; ctx.font='bold 11px "Microsoft YaHei",sans-serif';
+  ctx.fillText('珠海一中',594,194,48);
+  for(const s of [-1,1]){
+    const x=512+s*258;
+    const shade=ctx.createLinearGradient(x-101,0,x+101,0);
+    shade.addColorStop(0,'#10284900'); shade.addColorStop(.5,'#10284923'); shade.addColorStop(1,'#10284900');
+    fill(shade,x-101,24,202,466);
+  }
+  const hem=_uShirtY(.346);
+  if(polo){ band('#315b9b',hem,1.6); band('#7da5e4',hem+3,1.6); }
+  ctx.save(); ctx.scale(.31,1);
+  const cuff=_uArmY(polo?.425:.079);
+  band(UNI_WHITE,574,cuff-574);
+  if(polo){
+    fill(UNI_BLUE,0,575,124,cuff-575); fill(UNI_INK,102,575,23,cuff-575);
+    band('#bbceea',cuff-7,2); band('#4671b3',cuff-3,3);
+  }else{
+    band(UNI_RED,_uArmY(.666),17); band(UNI_INK,_uArmY(.666)+17,17);
+    band('#c5d1e3',cuff-15,3); band(UNI_RED,cuff-5,5);
+  }
+  band(polo?UNI_BLUE:UNI_INK,797,181);
+  const seam=_uLegX(.25);
+  if(polo) fill(UNI_INK,seam-24,797,48,181);
+  else { fill(UNI_WHITE,seam-39,797,35,181); fill(UNI_RED,seam+4,797,41,181); }
+  band(polo?'#354f94':'#101b37',_uLegY(.057),3);
+  band(UNI_WHITE,_uLegY(.052),33);
+  band('#d5dfec',_uLegY(.015),2);
+  band(polo?UNI_BLUE:UNI_INK,_uLegY(.009),2);
+  ctx.restore();
+  uniformAtlas._c.set(style,canvas);
+  return canvas;
+}
+function uniformTexture(style){
+  if(uniformTexture._t && uniformTexture._t.has(style)) return uniformTexture._t.get(style);
+  if(!uniformTexture._t) uniformTexture._t=new Map();
+  const t=new T.CanvasTexture(uniformAtlas(style)); t.colorSpace=T.SRGBColorSpace; t.anisotropy=4; t.name='校服-'+style;
+  t.wrapS=T.RepeatWrapping; t.wrapT=T.ClampToEdgeWrapping;
+  uniformTexture._t.set(style,t); return t;
+}
+// 裤子贴图：把图集里 0..0.31 宽的整条裤腿区域裁出来（横向首尾都是裤色，可无缝重复）
+function trouserTexture(style){
+  if(trouserTexture._t && trouserTexture._t.has(style)) return trouserTexture._t.get(style);
+  if(!trouserTexture._t) trouserTexture._t=new Map();
+  const c=document.createElement('canvas'); c.width=512; c.height=256;
+  c.getContext('2d').drawImage(uniformAtlas(style), 2, 797, 312, 203, 0, 0, 512, 256);
+  const t=new T.CanvasTexture(c); t.colorSpace=T.SRGBColorSpace; t.anisotropy=4; t.name='校服裤-'+style;
+  t.wrapS=T.RepeatWrapping; t.wrapT=T.ClampToEdgeWrapping;
+  trouserTexture._t.set(style,t); return t;
+}
+// 胶囊躯干（CapsuleGeometry 本地 y 自下而上，u 绕身一圈，0 = 正前方）
+// 每三角形展开角度，避免背面接缝处 UV 跨整张图回跳。
+function dressShell(mesh,style){
+  let g=mesh.geometry; if(g.index) g=g.toNonIndexed();
+  const pos=g.attributes.position, idx=g.index?g.index.array:null, uv=new Float32Array(pos.count*2);
+  const half=g.parameters? g.parameters.length/2+g.parameters.radius : 0.515;
+  const tri=idx?idx.length/3:pos.count/3;
+  for(let t=0;t<tri;t++){
+    const ids=idx?[idx[t*3],idx[t*3+1],idx[t*3+2]]:[t*3,t*3+1,t*3+2];
+    const ang=ids.map(i=>Math.atan2(pos.getX(i),pos.getZ(i)));
+    for(let k=1;k<3;k++){ let d=ang[k]-ang[0]; while(d>Math.PI)d-=2*Math.PI; while(d<-Math.PI)d+=2*Math.PI; ang[k]=ang[0]+d; }
+    for(let k=0;k<3;k++){
+      const i=ids[k], y=pos.getY(i);
+      const v=Math.max(0,Math.min(1,(y+half)/(2*half)));
+      const ybody=.33+v*(.766-.33);
+      uv[i*2]=.5+ang[k]/Math.PI*496/1024;
+      uv[i*2+1]=1-_uShirtY(ybody)/1024;
+    }
+  }
+  g.setAttribute('uv',new T.BufferAttribute(uv,2));
+  mesh.geometry=g;
+  mesh.material.color.set(0xffffff);
+  mesh.material.map=uniformTexture(style);
+  mesh.material.needsUpdate=true;
+}
+function dressLeg(mesh,side,style){
+  let g=mesh.geometry; if(g.index) g=g.toNonIndexed();
+  const pos=g.attributes.position, uv=new Float32Array(pos.count*2);
+  const half=g.parameters? g.parameters.length/2+g.parameters.radius : 0.38;
+  const tri=pos.count/3;
+  for(let t=0;t<tri;t++){
+    const ids=[t*3,t*3+1,t*3+2];
+    const ang=ids.map(i=>Math.atan2(pos.getX(i),pos.getZ(i)));
+    for(let k=1;k<3;k++){ let d=ang[k]-ang[0]; while(d>Math.PI)d-=2*Math.PI; while(d<-Math.PI)d+=2*Math.PI; ang[k]=ang[0]+d; }
+    for(let k=0;k<3;k++){
+      const i=ids[k], y=pos.getY(i);
+      const turn=ang[k]/(2*Math.PI);        // 0 = 正前方，0.25 = 外侧
+      const v=Math.max(0,Math.min(1,(y+half)/(2*half)));
+      uv[i*2]=side>0? turn : -turn;
+      uv[i*2+1]=v;
+    }
+  }
+  g.setAttribute('uv',new T.BufferAttribute(uv,2));
+  mesh.geometry=g;
+  mesh.material.color.set(0xffffff);
+  mesh.material.map=trouserTexture(style);
+  mesh.material.needsUpdate=true;
+}
 const bots=[],parts=[],ray=new T.Raycaster,keys={},joy={x:0,y:0},dist=(p,q)=>Math.hypot(p.x-q.x,p.z-q.z)
 for(let i=0;i<10;i++){
 let group=new T.Group;S.add(group);let p={i,team:i<5?0:1,group};bots.push(p)
 let paint=p.team?0xff453b:0x00d5c3
-let shell=mesh(group,new T.CapsuleGeometry(.32,.39,4,10),paint,0,1.12,0)
+// 进攻方(红队) = 秋季白底红黑条长袖校服；防守方(青队) = 夏季蓝白短袖校服
+let outfit=p.team?'sleeve':'polo'
+let shell=mesh(group,new T.CapsuleGeometry(.32,.39,4,10),paint,0,1.12,0);dressShell(shell,outfit)
 let helm=mesh(group,new T.SphereGeometry(.307,14,10),paint,0,1.77,0)
 let visor=mesh(group,new T.SphereGeometry(.29,14,8),dark,0,1.77,.055);visor.scale.y=.6
 mesh(group,new T.BoxGeometry(.28,.045,.03),0xfff9c2,0,1.77,.34,false)
 box(group,dark,0,1.05,.23,.47,.37,.21);box(group,paint,0,1.1,.344,.26,.064,.025)
 for(let sign of [-1,1]){
-mesh(group,new T.CapsuleGeometry(.13,.5,3,8),dark,sign*.18,.47,0)
+dressLeg(mesh(group,new T.CapsuleGeometry(.13,.5,3,8),dark,sign*.18,.47,0),sign,outfit)
 box(group,steel,sign*.18,.13,.04,.26,.19,.36)
 mesh(group,new T.SphereGeometry(.18,10,7),paint,sign*.366,1.34,0)
-mesh(group,new T.CapsuleGeometry(.106,.31,3,8),steel,sign*.36,1.13,.17).rotation.x=-.8
+{let arm=mesh(group,new T.CapsuleGeometry(.106,.31,3,8),p.team?0xf4f6ff:0x517fcc,sign*.36,1.13,.17);arm.rotation.x=-.8;box(group,p.team?0xdf1037:0x18264c,sign*.36,1.0,.19,.2,.05,.2).rotation.x=-.8}
 box(group,dark,sign*.176,.49,.115,.22,.22,.09)
 }
 box(group,dark,.24,1.12,.48,.14,.16,.64)
 for(let o of group.children){o.userData.p=p;o.castShadow=true;parts.push(o)}
 }
+window.__sq={bots,parts,S,C,R};
 let me=bots[0],score=[0,0],attack=0,time,core,active=false,held=false,yaw=0,pitch=.1,ammo,reload,cd,damage,marker,roundEnd='',match=false,watch,clock=0
 let beacon=mesh(S,new T.OctahedronGeometry(.45),0xffb22e,0,1.45,0,false)
 let ac,bus,noise,muted=false,analyser
