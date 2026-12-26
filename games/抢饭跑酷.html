@@ -1,0 +1,1767 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="theme-color" content="#7fb6e0">
+<title>抢饭跑酷 · 珠海一中</title>
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;margin:0;overflow:hidden;background:#0e1a24;font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;color:#33291f;user-select:none;-webkit-user-select:none;overscroll-behavior:none}
+#game{position:fixed;inset:0;display:block;touch-action:none}
+.hidden{display:none!important}
+button{font-family:inherit;cursor:pointer;color:inherit}
+/* ---------- 通用 chip ---------- */
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{border:1.5px solid rgba(110,86,52,.26);background:#fffdf7;border-radius:11px;padding:5px 9px;font-size:13.5px;line-height:1.25;transition:all .12s;box-shadow:0 1px 0 rgba(110,86,52,.10)}
+.chip:hover{border-color:#c25031}
+.chip.on{background:#33291f;color:#fff6e2;border-color:#33291f;box-shadow:0 2px 0 #17110b}
+.chip small{display:block;font-size:11px;opacity:.62;font-weight:500}
+.chip.on small{opacity:.75}
+/* ---------- 菜单 ---------- */
+#menu{position:fixed;inset:0;overflow:auto;display:flex;justify-content:center;align-items:flex-start;padding:16px 14px 26px;background:linear-gradient(180deg,rgba(20,40,60,.10),rgba(250,243,228,.42) 42%,rgba(250,243,228,.72));-webkit-overflow-scrolling:touch;touch-action:pan-y}
+.menu-card{width:100%;max-width:760px;background:rgba(252,248,238,.95);border:1px solid rgba(120,95,60,.18);border-radius:24px;box-shadow:0 18px 50px rgba(30,20,10,.28),inset 0 1px 0 #fff;padding:14px 18px 11px;margin:auto 0}
+header.mh{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}
+header.mh h1{margin:0;font-size:34px;font-weight:900;letter-spacing:.03em;color:#33291f;text-shadow:0 2px 0 rgba(194,80,49,.18)}
+header.mh .tag{font-size:13px;font-weight:800;background:#c25031;color:#fff6e6;border-radius:8px;padding:3px 9px;letter-spacing:.08em;transform:translateY(-6px)}
+header.mh .tag.g{background:#3f7d3a}
+.mh-sub{margin:2px 0 9px;font-size:13px;color:#6d5c44}
+.menu-grid{display:grid;grid-template-columns:1.15fr 1fr;gap:10px}
+.pick{background:rgba(255,255,255,.62);border:1px solid rgba(120,95,60,.15);border-radius:16px;padding:8px 11px 9px}
+.pick h3{margin:0 0 5px;font-size:14.5px;font-weight:800;color:#4a3b28;display:flex;align-items:center;gap:7px}
+.pick h3 i{font-style:normal;display:inline-flex;width:20px;height:20px;border-radius:50%;background:#c25031;color:#fff;font-size:12px;font-weight:800;align-items:center;justify-content:center}
+.pick h3 i.b{background:#2f6fb3}
+.lbl{font-size:11.5px;color:#8a765a;margin:6px 0 3px;font-weight:700;letter-spacing:.04em}
+.bld .chip{padding:6px 9px;min-width:92px;text-align:left}
+.floor .chip{padding:6px 10px}
+.rooms .chip{padding:5px 8px;font-size:12.5px;min-width:80px;text-align:left}
+.rooms .chip.on{background:#2f6fb3;border-color:#2f6fb3}
+.dest .chip{flex:1;padding:8px 10px;font-size:15px;font-weight:800;text-align:center}
+.dest .chip small{font-weight:500}
+.dfloor .chip{flex:1;padding:7px 6px;text-align:center;font-size:13.5px}
+.dfloor .chip b{display:block;font-size:12px;font-weight:700;opacity:.75}
+.hint{font-size:12px;color:#7c6a51;margin-top:8px;line-height:1.45}
+.hint b{color:#33291f}
+.routebar{display:flex;gap:12px;margin-top:9px;background:rgba(255,255,255,.62);border:1px solid rgba(120,95,60,.15);border-radius:16px;padding:8px 11px;align-items:stretch}
+#minimap{width:126px;height:200px;border-radius:11px;background:#e7dfcc;flex:none;border:1px solid rgba(120,95,60,.18)}
+.routeinfo{flex:1;min-width:0;display:flex;flex-direction:column;gap:5px;justify-content:center}
+#routeTitle{font-size:16.5px;font-weight:900;line-height:1.3}
+#routeMeta{font-size:13px;color:#5d4f3c}
+#routeMeta b{color:#c25031}
+#bestInfo{font-size:12.5px;color:#6d5c44;line-height:1.5}
+#bestInfo b{color:#33291f}
+.actions{display:flex;gap:10px;margin-top:9px;align-items:stretch}
+.btn-go{flex:1.4;font-size:23px;font-weight:900;letter-spacing:.12em;padding:11px 10px;border:0;border-radius:16px;color:#fff8ec;background:linear-gradient(180deg,#e06a43,#c25031);box-shadow:0 5px 0 #8a3620,0 10px 18px rgba(120,50,20,.3);transition:transform .06s}
+.btn-go:active{transform:translateY(3px);box-shadow:0 2px 0 #8a3620}
+.btn-rand{flex:1;font-size:15.5px;font-weight:800;padding:11px 8px;border-radius:16px;border:2px solid #33291f;background:#fffdf6;color:#33291f;box-shadow:0 5px 0 rgba(51,41,31,.85);transition:transform .06s}
+.btn-rand:active{transform:translateY(3px);box-shadow:0 2px 0 rgba(51,41,31,.85)}
+.mh-foot{font-size:11px;color:#877459;margin-top:8px;line-height:1.45;text-align:center}
+/* ---------- HUD ---------- */
+#hud{position:fixed;left:0;right:0;top:0;padding:calc(env(safe-area-inset-top) + 8px) 10px 0;display:flex;justify-content:space-between;align-items:flex-start;gap:8px;pointer-events:none;z-index:5}
+#hud>div{pointer-events:none}
+.hud-box{background:rgba(252,247,236,.86);border-radius:14px;padding:6px 11px;box-shadow:0 2px 8px rgba(20,15,5,.18);backdrop-filter:blur(4px)}
+#hScore{font-size:26px;font-weight:900;line-height:1.05;color:#33291f;font-variant-numeric:tabular-nums}
+.hud-sub{font-size:12px;color:#6d5c44;font-weight:600}
+#hBooks{color:#1f8a4c;font-weight:800}
+.hud-mid{flex:1;max-width:330px;min-width:0;text-align:center}
+#hRoute{font-size:12.5px;font-weight:800;color:#33291f;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.bar{position:relative;height:9px;border-radius:9px;background:rgba(51,41,31,.18);margin:5px 2px 3px;overflow:visible}
+.bar i{position:absolute;left:0;top:0;bottom:0;border-radius:9px;background:linear-gradient(90deg,#e6b052,#c25031);width:0%}
+.bar b{position:absolute;top:-4px;width:17px;height:17px;border-radius:50%;background:#fff8e8;border:3px solid #c25031;box-sizing:border-box;transform:translateX(-50%);left:0%;display:flex;align-items:center;justify-content:center;font-size:9px}
+.hud-right{display:flex;flex-direction:column;align-items:flex-end;gap:5px}
+#hHearts{font-size:17px;letter-spacing:1px;color:#d9433a;text-shadow:0 1px 0 #fff;font-weight:900}
+.hud-btns{display:flex;gap:5px;pointer-events:auto}
+.hud-btns button{width:34px;height:34px;border-radius:50%;border:0;background:rgba(252,247,236,.9);font-size:16px;box-shadow:0 2px 6px rgba(20,15,5,.22);display:flex;align-items:center;justify-content:center;padding:0}
+#hBuffs{position:fixed;left:50%;top:calc(env(safe-area-inset-top) + 92px);transform:translateX(-50%);display:flex;gap:6px;z-index:5;pointer-events:none}
+.buff{background:rgba(51,41,31,.82);color:#fff6e2;font-size:12px;font-weight:800;padding:4px 10px;border-radius:20px;display:flex;gap:5px;align-items:center}
+.buff i{font-style:normal}
+/* ---------- 触屏按键 ---------- */
+#pad{position:fixed;left:0;right:0;bottom:calc(env(safe-area-inset-bottom) + 14px);display:flex;justify-content:space-between;padding:0 18px;z-index:6;pointer-events:none}
+.pad-cluster{display:flex;gap:12px;pointer-events:auto}
+.pbtn{width:62px;height:62px;border-radius:50%;border:2px solid rgba(255,250,238,.85);background:rgba(45,36,24,.42);color:#fff8ea;font-size:24px;font-weight:900;display:flex;align-items:center;justify-content:center;touch-action:none;backdrop-filter:blur(3px);box-shadow:0 3px 10px rgba(0,0,0,.25)}
+.pbtn:active,.pbtn.down{background:rgba(194,80,49,.85);transform:scale(.94)}
+/* ---------- 倒数/提示 ---------- */
+#countText{position:fixed;left:50%;top:38%;transform:translate(-50%,-50%);font-size:clamp(64px,16vw,150px);font-weight:900;color:#fff8e6;text-shadow:0 4px 0 #c25031,0 10px 30px rgba(0,0,0,.45);pointer-events:none;z-index:7;letter-spacing:.05em}
+#toast{position:fixed;left:50%;top:19%;transform:translate(-50%,-50%) scale(.9);background:rgba(51,41,31,.9);color:#fff6e4;font-size:15px;font-weight:800;padding:8px 18px;border-radius:22px;opacity:0;transition:opacity .18s,transform .18s;pointer-events:none;z-index:8;white-space:nowrap;box-shadow:0 4px 16px rgba(0,0,0,.3)}
+#toast.show{opacity:1;transform:translate(-50%,-50%) scale(1)}
+#flash{position:fixed;inset:0;pointer-events:none;background:#d9433a;opacity:0;z-index:4}
+/* ---------- 暂停 / 结算 ---------- */
+.screen{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;padding:18px;background:rgba(24,30,38,.45);backdrop-filter:blur(3px);z-index:20}
+.card{width:100%;max-width:420px;background:#fbf4e4;border-radius:24px;padding:20px 22px 18px;box-shadow:0 22px 60px rgba(0,0,0,.4),inset 0 1px 0 #fff;text-align:center;border:1px solid rgba(120,95,60,.2)}
+.card h2{margin:0 0 4px;font-size:28px;font-weight:900}
+.card .sub{font-size:14px;color:#6d5c44;margin-bottom:12px}
+.stat-big{font-size:52px;font-weight:900;color:#c25031;line-height:1.05;font-variant-numeric:tabular-nums}
+.stat-big small{font-size:16px;color:#6d5c44;font-weight:700;margin-left:4px}
+.stats{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:12px 0 6px}
+.stats div{background:rgba(255,255,255,.7);border-radius:12px;padding:7px 6px;font-size:12.5px;color:#6d5c44}
+.stats div b{display:block;font-size:18px;color:#33291f;font-weight:900}
+.newrec{display:inline-block;background:#e6b052;color:#4a3410;font-weight:900;font-size:13px;padding:3px 12px;border-radius:20px;margin-bottom:8px;animation:pop .5s ease}
+@keyframes pop{0%{transform:scale(.4);opacity:0}70%{transform:scale(1.15)}100%{transform:scale(1)}}
+.card .bestline{font-size:12.5px;color:#6d5c44;margin:6px 0 12px;line-height:1.5}
+.card .btns{display:flex;gap:10px}
+.card .btns button{flex:1;border:0;border-radius:14px;padding:12px 6px;font-size:16.5px;font-weight:900}
+#resRetry{background:linear-gradient(180deg,#e06a43,#c25031);color:#fff8ec;box-shadow:0 4px 0 #8a3620}
+#resMenu{background:#fffdf6;color:#33291f;border:2px solid #33291f!important;box-shadow:0 4px 0 rgba(51,41,31,.8)}
+#pauseCard .btns{flex-direction:column}
+#pResume{background:linear-gradient(180deg,#e06a43,#c25031);color:#fff8ec;box-shadow:0 4px 0 #8a3620}
+#pRestart,#pMenu{background:#fffdf6;border:2px solid #33291f!important;color:#33291f;box-shadow:0 4px 0 rgba(51,41,31,.8)}
+/* ---------- 响应式 ---------- */
+@keyframes cpop{0%{transform:translate(-50%,-50%) scale(1.55);opacity:.15}100%{transform:translate(-50%,-50%) scale(1);opacity:1}}
+@media (max-width:680px){
+  header.mh h1{font-size:30px}
+  .menu-card{padding:14px 13px 12px;border-radius:20px}
+  .menu-grid{grid-template-columns:1fr}
+  #minimap{width:104px;height:166px}
+  .routeinfo{gap:3px}
+  #routeTitle{font-size:14.5px}
+  .btn-go{font-size:20px}
+  .btn-rand{font-size:14px}
+  .hud-mid{max-width:44vw}
+  #hScore{font-size:22px}
+  .pbtn{width:58px;height:58px}
+}
+@media (max-height:520px){
+  #minimap{display:none}
+  .menu-card{margin:0 auto}
+}
+</style>
+</head>
+<body>
+<canvas id="game"></canvas>
+<div id="flash"></div>
+
+<!-- ================= 菜单 ================= -->
+<div id="menu">
+  <div class="menu-card">
+    <header class="mh">
+      <h1>抢饭跑酷</h1>
+      <span class="tag">珠海一中</span>
+      <span class="tag g">下课冲刺</span>
+    </header>
+    <div class="mh-sub">下课铃一响，从教室一路冲到饭堂——别被鸭子小猫绊住，顺手多刷几本《必刷题》。</div>
+
+    <div class="menu-grid">
+      <section class="pick">
+        <h3><i>1</i>选起点 · 教学楼里的教室</h3>
+        <div class="lbl">哪一栋</div>
+        <div id="bldPick" class="chips bld"></div>
+        <div class="lbl">哪一层</div>
+        <div id="floorPick" class="chips floor"></div>
+        <div class="lbl">哪间教室</div>
+        <div id="roomPick" class="chips rooms"></div>
+        <div id="roomInfo" class="hint"></div>
+      </section>
+      <section class="pick">
+        <h3><i class="b">2</i>选终点 · 饭堂和楼层</h3>
+        <div class="lbl">去哪个饭堂</div>
+        <div id="destPick" class="chips dest"></div>
+        <div class="lbl">上几楼（楼层 = 难度）</div>
+        <div id="destFloor" class="chips dfloor"></div>
+        <div id="destInfo" class="hint"></div>
+      </section>
+    </div>
+
+    <div class="routebar">
+      <canvas id="minimap" width="296" height="472"></canvas>
+      <div class="routeinfo">
+        <div id="routeTitle"></div>
+        <div id="routeMeta"></div>
+        <div id="bestInfo"></div>
+      </div>
+    </div>
+
+    <div class="actions">
+      <button id="btnGo" class="btn-go">开 跑 ！</button>
+      <button id="btnRandom" class="btn-rand">🎲 随机路线，直接开跑</button>
+    </div>
+    <div class="mh-foot">⌨ ←→ / A D 换道 · ↑ / W / 空格 跳 · ↓ / S 滑铲 · P 暂停　｜　📱 滑动屏幕或用下方按键　｜　地图数据 © OpenStreetMap contributors (ODbL)，基于 zh1z 校园模型简化</div>
+  </div>
+</div>
+
+<!-- ================= HUD ================= -->
+<div id="hud" class="hidden">
+  <div class="hud-box hud-left">
+    <div id="hScore">0</div>
+    <div class="hud-sub"><span id="hBooks">0</span> 本必刷题</div>
+  </div>
+  <div class="hud-box hud-mid">
+    <div id="hRoute">—</div>
+    <div class="bar"><i id="hFill"></i><b id="hDot">🍚</b></div>
+    <div class="hud-sub" id="hDist">0 m</div>
+  </div>
+  <div class="hud-right">
+    <div class="hud-box" style="padding:4px 10px"><div id="hHearts">❤❤❤</div></div>
+    <div class="hud-btns"><button id="btnSound" title="声音">🔊</button><button id="btnPause" title="暂停">⏸</button></div>
+  </div>
+</div>
+<div id="hBuffs"></div>
+
+<!-- ================= 触屏按键 ================= -->
+<div id="pad" class="hidden">
+  <div class="pad-cluster">
+    <button class="pbtn" data-act="left">◀</button>
+    <button class="pbtn" data-act="right">▶</button>
+  </div>
+  <div class="pad-cluster">
+    <button class="pbtn" data-act="slide">▼</button>
+    <button class="pbtn" data-act="jump">▲</button>
+  </div>
+</div>
+
+<div id="countText" class="hidden"></div>
+<div id="toast"></div>
+
+<!-- ================= 暂停 ================= -->
+<div id="pause" class="screen hidden">
+  <div class="card" id="pauseCard">
+    <h2>歇口气</h2>
+    <div class="sub" id="pauseSub">饭点不等人啊</div>
+    <div class="btns">
+      <button id="pResume">继续跑</button>
+      <button id="pRestart">重新开始</button>
+      <button id="pMenu">返回菜单</button>
+    </div>
+  </div>
+</div>
+
+<!-- ================= 结算 ================= -->
+<div id="result" class="screen hidden">
+  <div class="card" id="resCard"></div>
+</div>
+
+<script>
+
+// 珠海一中华南校区数据（由 zh1z 地图数据简化而来）
+const NODES={"ax0":[-92,-52],"axA":[-93,-65],"ax1":[-93,-79],"axB":[-93,-101],"ax2":[-93,-117],"axC":[-93,-135],"ax3":[-94,-143],"ax4":[-94,-160],"ax5":[-94,-190],"ax6":[-93,-212],"ax7":[-93,-265],"ax8":[-93,-292],"wd0":[-156,-52],"wd1":[-156,-79],"wdB":[-156,-101],"wd2":[-156,-117],"wdC":[-156,-135],"wd3":[-156,-160],"wd4":[-156,-212],"wd5":[-156,-265],"ea0":[-12.5,-52],"ea1":[-12.5,-79],"ea2":[-12.5,-117],"ea3":[-12.5,-160],"ea4":[-12.5,-212],"ea5":[-12.5,-265],"w80":[-128,-79],"e80":[-52,-79],"w117":[-130,-117],"e117":[-52,-117],"w160":[-125,-160],"e160":[-52,-160],"w212":[-128,-212],"e212":[-52,-212],"tk1":[0,-140],"tk2":[92,-145],"tk3":[92,-255],"tk4":[2,-258],"l3e":[-101,-65],"l2e":[-101,-101],"l1e":[-101,-135],"l1w":[-152,-135],"s3w":[-80,-65],"s2w":[-80,-101],"s1w":[-78,-136],"s1s":[-52,-148],"g3w":[-79,-186],"g2w":[-78,-222],"g2e":[-27,-222],"ln0":[0,-61],"dtw1":[0,-80],"dtw2":[0,-95],"dtn1":[20,-66],"dtn2":[64,-66],"e1n":[80,-61],"dte":[86,-86],"cm0":[-98,5],"cm1":[-94,30],"cw0":[-66,32],"c_s":[-66,55],"c_n":[-17,70],"cw2":[-66,76],"cw3":[-66,122],"cw4":[-70,150],"n94a":[-94,80],"n94b":[-94,122],"nx":[-97,153],"tot":[-94,182],"d_s":[-44,118.5],"d_n":[-44,185],"d_nw":[-72,185],"hd1":[-128,165],"hdx":[-100,177],"hd4":[-103,191],"hd2":[-66,190],"hd3":[-78,266],"hw":[-92,188],"hd0":[-107,200],"hd5":[-100,247],"lib":[-123,236],"sg":[-135,285]};
+const EDGES=[["ax0","axA"],["axA","ax1"],["ax1","axB"],["axB","ax2"],["ax2","axC"],["axC","ax3"],["ax3","ax4"],["ax4","ax5"],["ax5","ax6"],["ax6","ax7"],["ax7","ax8"],["wd0","wd1"],["wd1","wdB"],["wdB","wd2"],["wd2","wdC"],["wdC","wd3"],["wd3","wd4"],["wd4","wd5"],["ea0","ea1"],["ea1","ea2"],["ea2","ea3"],["ea3","ea4"],["ea4","ea5"],["wd1","w80"],["w80","ax1"],["ax1","e80"],["e80","ea1"],["wd2","w117"],["w117","ax2"],["ax2","e117"],["e117","ea2"],["wd3","w160"],["w160","ax4"],["ax4","e160"],["e160","ea3"],["wd4","w212"],["w212","ax6"],["ax6","e212"],["e212","ea4"],["wd5","ax7"],["ax7","ea5"],["wd0","ax0"],["ax0","ea0"],["ea2","tk1"],["tk1","tk2"],["tk2","tk3"],["tk3","tk4"],["tk4","ea5"],["tk4","ax7"],["ax0","cm0"],["cm0","cm1"],["cm1","cw0"],["cm1","n94a"],["cw0","cw2"],["cw0","c_s"],["cw2","cw3"],["cw2","n94a"],["cw2","c_n"],["cw3","cw4"],["cw3","d_s"],["cw3","n94b"],["cw4","d_nw"],["cw4","nx"],["n94a","n94b"],["n94b","nx"],["nx","tot"],["nx","hd1"],["tot","d_n"],["tot","hd0"],["tot","hw"],["d_nw","d_n"],["d_n","hd2"],["hw","hd2"],["hd0","hdx"],["hdx","hd4"],["hdx","hd1"],["hd0","hd5"],["hd0","lib"],["hd1","tot"],["hd3","hd5"],["hd5","lib"],["lib","sg"],["l3e","axA"],["l2e","axB"],["l1e","axC"],["l1w","wdC"],["s3w","axA"],["s2w","axB"],["s1w","axC"],["s1s","e160"],["g3w","ax5"],["g2w","ax6"],["g2e","ea4"],["ea0","ln0"],["ln0","dtw1"],["dtw1","dtw2"],["ln0","dtn1"],["dtn1","dtn2"],["dtn2","e1n"],["e1n","dte"],["dtw1","ea1"]];
+const LMARKS=[{"name":"立德楼③","x":-129,"y":-64,"z":19.5},{"name":"立德楼②","x":-129,"y":-100,"z":19.5},{"name":"立德楼①","x":-130,"y":-134,"z":19.5},{"name":"尚德楼③","x":-48,"y":-65,"z":19.5},{"name":"尚德楼②","x":-53,"y":-101,"z":19.5},{"name":"尚德楼①","x":-51,"y":-136,"z":19.5},{"name":"格致楼③","x":-54,"y":-185,"z":19.5},{"name":"格致楼②","x":-52,"y":-222,"z":19.5},{"name":"格致楼①","x":-130,"y":-226,"z":19.5},{"name":"敦行楼","x":42,"y":-88,"z":25},{"name":"笃行楼","x":-24,"y":10,"z":23},{"name":"报告厅","x":-125,"y":-196,"z":15},{"name":"博物馆","x":-54,"y":-41,"z":15.5},{"name":"厚德楼①","x":-141,"y":178,"z":26},{"name":"厚德楼②","x":-73,"y":232,"z":26},{"name":"图书馆","x":-147,"y":224,"z":18.5},{"name":"体育馆","x":-131,"y":318,"z":26.5},{"name":"一饭堂","x":-17,"y":56,"z":17.5},{"name":"二饭堂","x":-44,"y":153,"z":16.5},{"name":"钟楼·天文台","x":-106,"y":-180,"z":32},{"name":"田径场","x":46,"y":-200,"z":2.5},{"name":"胜券广场","x":-94,"y":-162,"z":2.5},{"name":"创美园","x":-98,"y":6,"z":3},{"name":"四水归堂","x":-29,"y":-159,"z":3},{"name":"创美泉转盘","x":-99,"y":183,"z":4},{"name":"梦想剧场","x":23,"y":-24,"z":22},{"name":"南门","x":-93,"y":-292,"z":7},{"name":"至明楼","x":-131,"y":51,"z":19},{"name":"至贤楼","x":-89,"y":98,"z":19},{"name":"至诚楼","x":-160,"y":6,"z":19},{"name":"至美楼","x":-147,"y":110,"z":19},{"name":"至善楼","x":-164,"y":53,"z":19},{"name":"雁德楼","x":-30,"y":107,"z":18},{"name":"鸿德楼","x":-30,"y":88,"z":16}];
+const ROUTES={"1a一|1":["l3e","axA","ax0","cm0","cm1","cw0","c_s","D1"],"1a一|2":["l3e","axA","ax0","cm0","cm1","n94a","cw2","c_n","D1"],"1a一|3":["l3e","axA","ax1","e80","ea1","ea0","ax0","cm0","cm1","cw0","c_s","D1"],"1a二|1":["l3e","axA","ax0","cm0","cm1","cw0","cw2","cw3","d_s","D2"],"1a二|2":["l3e","axA","ax0","cm0","cm1","n94a","n94b","nx","tot","d_n","D2"],"1a二|3":["l3e","axA","ax1","e80","ea1","ea0","ax0","cm0","cm1","cw0","cw2","cw3","d_s","D2"],"1b一|1":["l2e","axB","ax1","axA","ax0","cm0","cm1","cw0","c_s","D1"],"1b一|2":["l2e","axB","ax1","axA","ax0","cm0","cm1","n94a","cw2","c_n","D1"],"1b一|3":["l2e","axB","ax1","w80","wd1","wd0","ax0","cm0","cm1","cw0","c_s","D1"],"1b二|1":["l2e","axB","ax1","axA","ax0","cm0","cm1","cw0","cw2","cw3","d_s","D2"],"1b二|2":["l2e","axB","ax1","axA","ax0","cm0","cm1","n94a","n94b","nx","tot","d_n","D2"],"1b二|3":["l2e","axB","ax1","w80","wd1","wd0","ax0","cm0","cm1","cw0","cw2","cw3","d_s","D2"],"1c一|1":["l1e","axC","ax2","axB","ax1","axA","ax0","cm0","cm1","cw0","c_s","D1"],"1c一|2":["l1e","axC","ax2","w117","wd2","wdB","wd1","wd0","ax0","cm0","cm1","n94a","cw2","c_n","D1"],"1c一|3":["l1e","axC","ax3","ax4","w160","wd3","wdC","wd2","wdB","wd1","wd0","ax0","cm0","cm1","n94a","cw2","c_n","D1"],"1c二|1":["l1e","axC","ax2","axB","ax1","axA","ax0","cm0","cm1","cw0","cw2","cw3","d_s","D2"],"1c二|2":["l1e","axC","ax2","w117","wd2","wdB","wd1","wd0","ax0","cm0","cm1","n94a","n94b","cw3","cw4","D2"],"1c二|3":["l1e","axC","ax2","axB","ax1","e80","ea1","dtw1","ln0","ea0","ax0","cm0","cm1","cw0","cw2","cw3","d_s","D2"],"1d一|1":["l1w","wdC","wd2","wdB","wd1","w80","ax1","axA","ax0","cm0","cm1","cw0","c_s","D1"],"1d一|2":["l1w","wdC","wd2","w117","ax2","axB","ax1","axA","ax0","cm0","cm1","n94a","cw2","c_n","D1"],"1d一|3":["l1w","wdC","wd3","wd4","w212","ax6","ax5","ax4","ax3","axC","ax2","axB","ax1","axA","ax0","cm0","cm1","cw0","c_s","D1"],"1d二|1":["l1w","wdC","wd2","wdB","wd1","w80","ax1","axA","ax0","cm0","cm1","cw0","cw2","cw3","d_s","D2"],"1d二|2":["l1w","wdC","wd2","wdB","wd1","w80","ax1","axA","ax0","cm0","cm1","cw0","cw2","cw3","cw4","d_nw","d_n","D2"],"1d二|3":["l1w","wdC","wd2","wdB","wd1","w80","ax1","e80","ea1","dtw1","ln0","ea0","ax0","cm0","cm1","cw0","cw2","cw3","d_s","D2"],"2a一|1":["s3w","axA","ax0","cm0","cm1","cw0","c_s","D1"],"2a一|2":["s3w","axA","ax0","cm0","cm1","n94a","cw2","c_n","D1"],"2a一|3":["s3w","axA","ax1","e80","ea1","ea0","ax0","cm0","cm1","cw0","c_s","D1"],"2a二|1":["s3w","axA","ax0","cm0","cm1","cw0","cw2","cw3","d_s","D2"],"2a二|2":["s3w","axA","ax0","cm0","cm1","n94a","n94b","nx","tot","d_n","D2"],"2a二|3":["s3w","axA","ax1","e80","ea1","ea0","ax0","cm0","cm1","cw0","cw2","cw3","d_s","D2"],"2b一|1":["s2w","axB","ax1","axA","ax0","cm0","cm1","cw0","c_s","D1"],"2b一|2":["s2w","axB","ax1","axA","ax0","cm0","cm1","n94a","cw2","c_n","D1"],"2b一|3":["s2w","axB","ax1","w80","wd1","wd0","ax0","cm0","cm1","cw0","c_s","D1"],"2b二|1":["s2w","axB","ax1","axA","ax0","cm0","cm1","cw0","cw2","cw3","d_s","D2"],"2b二|2":["s2w","axB","ax1","axA","ax0","cm0","cm1","n94a","n94b","nx","tot","hw","hd2","d_n","D2"],"2b二|3":["s2w","axB","ax1","w80","wd1","wd0","ax0","cm0","cm1","cw0","cw2","cw3","d_s","D2"],"2c一|1":["s1w","axC","ax2","axB","ax1","axA","ax0","cm0","cm1","cw0","c_s","D1"],"2c一|2":["s1w","axC","ax2","w117","wd2","wdB","wd1","wd0","ax0","cm0","cm1","n94a","cw2","c_n","D1"],"2c一|3":["s1w","axC","ax3","ax4","w160","wd3","wdC","wd2","wdB","wd1","wd0","ax0","cm0","cm1","n94a","cw2","c_n","D1"],"2c二|1":["s1w","axC","ax2","axB","ax1","axA","ax0","cm0","cm1","cw0","cw2","cw3","d_s","D2"],"2c二|2":["s1w","axC","ax2","w117","wd2","wdB","wd1","wd0","ax0","cm0","cm1","n94a","n94b","cw3","cw4","D2"],"2c二|3":["s1w","axC","ax2","axB","ax1","e80","ea1","dtw1","ln0","ea0","ax0","cm0","cm1","cw0","cw2","cw3","d_s","D2"],"2d一|1":["s1s","e160","ax4","ax3","axC","ax2","axB","ax1","axA","ax0","cm0","cm1","cw0","c_s","D1"],"2d一|2":["s1s","e160","ea3","ea2","ea1","ea0","ax0","cm0","cm1","n94a","cw2","c_n","D1"],"2d一|3":["s1s","e160","ea3","ea4","e212","ax6","ax5","ax4","ax3","axC","ax2","axB","ax1","axA","ax0","cm0","cm1","cw0","c_s","D1"],"2d二|1":["s1s","e160","ax4","ax3","axC","ax2","axB","ax1","axA","ax0","cm0","cm1","cw0","cw2","cw3","d_s","D2"],"2d二|2":["s1s","e160","ea3","ea2","ea1","ea0","ax0","cm0","cm1","n94a","n94b","cw3","cw4","D2"],"2d二|3":["s1s","e160","ea3","ea4","e212","ax6","ax5","ax4","ax3","axC","ax2","axB","ax1","axA","ax0","cm0","cm1","cw0","cw2","cw3","d_s","D2"],"3a一|1":["g3w","ax5","ax4","ax3","axC","ax2","axB","ax1","axA","ax0","cm0","cm1","cw0","c_s","D1"],"3a一|2":["g3w","ax5","ax6","w212","wd4","wd3","wdC","wd2","wdB","wd1","wd0","ax0","cm0","cm1","n94a","cw2","c_n","D1"],"3a一|3":["g3w","ax5","ax6","ax7","wd5","wd4","wd3","w160","ax4","ax3","axC","ax2","axB","ax1","axA","ax0","cm0","cm1","cw0","c_s","D1"],"3a二|1":["g3w","ax5","ax4","ax3","axC","ax2","axB","ax1","axA","ax0","cm0","cm1","cw0","cw2","cw3","d_s","D2"],"3a二|2":["g3w","ax5","ax6","w212","wd4","wd3","wdC","wd2","wdB","wd1","wd0","ax0","cm0","cm1","n94a","n94b","cw3","cw4","D2"],"3a二|3":["g3w","ax5","ax6","ax7","wd5","wd4","wd3","w160","ax4","ax3","axC","ax2","axB","ax1","axA","ax0","cm0","cm1","cw0","cw2","cw3","d_s","D2"],"3b一|1":["g2w","ax6","ax5","ax4","ax3","axC","ax2","axB","ax1","axA","ax0","cm0","cm1","cw0","c_s","D1"],"3b一|2":["g2w","ax6","w212","wd4","wd3","wdC","wd2","wdB","wd1","wd0","ax0","cm0","cm1","n94a","cw2","c_n","D1"],"3b一|3":["g2w","ax6","ax7","wd5","wd4","wd3","w160","ax4","ax3","axC","ax2","axB","ax1","axA","ax0","cm0","cm1","cw0","c_s","D1"],"3b二|1":["g2w","ax6","ax5","ax4","ax3","axC","ax2","axB","ax1","axA","ax0","cm0","cm1","cw0","cw2","cw3","d_s","D2"],"3b二|2":["g2w","ax6","w212","wd4","wd3","wdC","wd2","wdB","wd1","wd0","ax0","cm0","cm1","n94a","n94b","cw3","cw4","D2"],"3b二|3":["g2w","ax6","e212","ea4","ea3","ea2","ea1","dtw1","ln0","ea0","ax0","cm0","cm1","cw0","cw2","cw3","d_s","D2"],"3c一|1":["g2e","ea4","ea3","ea2","ea1","ea0","ax0","cm0","cm1","cw0","c_s","D1"],"3c一|2":["g2e","ea4","e212","ax6","ax5","ax4","ax3","axC","ax2","axB","ax1","axA","ax0","cm0","cm1","n94a","cw2","c_n","D1"],"3c一|3":["g2e","ea4","ea5","tk4","ax7","ax6","ax5","ax4","ax3","axC","ax2","axB","ax1","axA","ax0","cm0","cm1","cw0","c_s","D1"],"3c二|1":["g2e","ea4","ea3","ea2","ea1","ea0","ax0","cm0","cm1","cw0","cw2","cw3","d_s","D2"],"3c二|2":["g2e","ea4","ea5","ax7","ax6","ax5","ax4","ax3","axC","ax2","axB","ax1","axA","ax0","cm0","cm1","cw0","cw2","cw3","d_s","D2"],"3c二|3":["g2e","ea4","ea5","ax7","wd5","wd4","wd3","w160","ax4","ax3","axC","ax2","axB","ax1","axA","ax0","cm0","cm1","cw0","cw2","cw3","d_s","D2"],"3d一|1":["w212","ax6","ax5","ax4","ax3","axC","ax2","axB","ax1","axA","ax0","cm0","cm1","cw0","c_s","D1"],"3d一|2":["w212","wd4","wd3","wdC","wd2","wdB","wd1","wd0","ax0","cm0","cm1","n94a","cw2","c_n","D1"],"3d一|3":["w212","ax6","e212","ea4","ea3","ea2","ea1","ea0","ax0","cm0","cm1","cw0","c_s","D1"],"3d二|1":["w212","ax6","ax5","ax4","ax3","axC","ax2","axB","ax1","axA","ax0","cm0","cm1","cw0","cw2","cw3","d_s","D2"],"3d二|2":["w212","wd4","wd3","wdC","wd2","wdB","wd1","wd0","ax0","cm0","cm1","n94a","n94b","cw3","cw4","D2"],"3d二|3":["w212","ax6","e212","ea4","ea3","ea2","ea1","dtw1","ln0","ea0","ax0","cm0","cm1","cw0","cw2","cw3","d_s","D2"],"4a一|1":["dtw1","ln0","ea0","ax0","cm0","cm1","cw0","c_s","D1"],"4a一|2":["dtw1","ea1","e80","ax1","axA","ax0","cm0","cm1","n94a","cw2","c_n","D1"],"4a一|3":["dtw1","ea1","ea2","ea3","e160","ax4","ax3","axC","ax2","axB","ax1","axA","ax0","cm0","cm1","cw0","c_s","D1"],"4a二|1":["dtw1","ln0","ea0","ax0","cm0","cm1","cw0","cw2","cw3","d_s","D2"],"4a二|2":["dtw1","ea1","ea2","e117","ax2","axB","ax1","axA","ax0","cm0","cm1","cw0","cw2","cw3","d_s","D2"],"4a二|3":["dtw1","ea1","ea2","ea3","e160","ax4","ax3","axC","ax2","axB","ax1","axA","ax0","cm0","cm1","cw0","cw2","cw3","d_s","D2"],"4b一|1":["dtw2","dtw1","ln0","ea0","ax0","cm0","cm1","cw0","c_s","D1"],"4b一|2":["dtw2","dtw1","ea1","e80","ax1","axA","ax0","cm0","cm1","n94a","cw2","c_n","D1"],"4b一|3":["dtw2","dtw1","ea1","ea2","ea3","e160","ax4","ax3","axC","ax2","axB","ax1","axA","ax0","cm0","cm1","cw0","c_s","D1"],"4b二|1":["dtw2","dtw1","ln0","ea0","ax0","cm0","cm1","cw0","cw2","cw3","d_s","D2"],"4b二|2":["dtw2","dtw1","ea1","ea2","e117","ax2","axB","ax1","axA","ax0","cm0","cm1","cw0","cw2","cw3","d_s","D2"],"4b二|3":["dtw2","dtw1","ea1","ea2","ea3","e160","ax4","ax3","axC","ax2","axB","ax1","axA","ax0","cm0","cm1","cw0","cw2","cw3","d_s","D2"],"4c一|1":["dtn1","ln0","ea0","ax0","cm0","cm1","cw0","c_s","D1"],"4c一|2":["dtn1","ln0","dtw1","ea1","e80","ax1","axA","ax0","cm0","cm1","n94a","cw2","c_n","D1"],"4c一|3":["dtn1","ln0","dtw1","ea1","ea2","ea3","e160","ax4","ax3","axC","ax2","axB","ax1","axA","ax0","cm0","cm1","cw0","c_s","D1"],"4c二|1":["dtn1","ln0","ea0","ax0","cm0","cm1","cw0","cw2","cw3","d_s","D2"],"4c二|2":["dtn1","ln0","dtw1","ea1","e80","ax1","axA","ax0","cm0","cm1","n94a","n94b","cw3","cw4","D2"],"4c二|3":["dtn1","ln0","dtw1","ea1","ea2","e117","ax2","axB","ax1","axA","ax0","cm0","cm1","cw0","cw2","cw3","d_s","D2"],"4d一|1":["dtn2","dtn1","ln0","ea0","ax0","cm0","cm1","cw0","c_s","D1"],"4d一|2":["dtn2","dtn1","ln0","dtw1","ea1","e80","ax1","axA","ax0","cm0","cm1","n94a","cw2","c_n","D1"],"4d一|3":["dtn2","dtn1","ln0","dtw1","ea1","ea2","ea3","e160","ax4","ax3","axC","ax2","axB","ax1","axA","ax0","cm0","cm1","cw0","c_s","D1"],"4d二|1":["dtn2","dtn1","ln0","ea0","ax0","cm0","cm1","cw0","cw2","cw3","d_s","D2"],"4d二|2":["dtn2","dtn1","ln0","dtw1","ea1","e80","ax1","axA","ax0","cm0","cm1","n94a","n94b","cw3","cw4","D2"],"4d二|3":["dtn2","dtn1","ln0","dtw1","ea1","ea2","ea3","e160","ax4","ax3","axC","ax2","axB","ax1","axA","ax0","cm0","cm1","cw0","cw2","cw3","d_s","D2"],"5a一|1":["hd1","nx","n94b","n94a","cw2","c_n","D1"],"5a一|2":["hd1","nx","n94b","n94a","cw2","cw0","c_s","D1"],"5a一|3":["hd1","tot","d_n","d_nw","cw4","cw3","cw2","c_n","D1"],"5a二|1":["hd1","tot","d_n","D2"],"5a二|2":["hd1","nx","cw4","d_nw","d_n","D2"],"5a二|3":["hd1","nx","n94b","n94a","cw2","cw3","d_s","D2"],"5b一|1":["hd4","hdx","hd1","nx","n94b","n94a","cw2","c_n","D1"],"5b一|2":["hd4","hdx","hd1","nx","n94b","n94a","cm1","cw0","c_s","D1"],"5b一|3":["hd4","hdx","hd0","tot","hw","hd2","d_n","d_nw","cw4","cw3","cw2","c_n","D1"],"5b二|1":["hd4","hdx","hd1","nx","cw4","D2"],"5b二|2":["hd4","hdx","hd1","nx","cw4","cw3","d_s","D2"],"5b二|3":["hd4","hdx","hd1","nx","n94b","n94a","cw2","cw3","d_s","D2"],"5c一|1":["hd2","d_n","d_nw","cw4","cw3","cw2","c_n","D1"],"5c一|2":["hd2","hw","tot","nx","n94b","n94a","cm1","cw0","c_s","D1"],"5c一|3":["hd2","hw","tot","hd0","hdx","hd1","nx","n94b","n94a","cw2","c_n","D1"],"5c二|1":["hd2","hw","tot","d_n","D2"],"5c二|2":["hd2","hw","tot","hd1","nx","cw4","D2"],"5c二|3":["hd2","hw","tot","hd0","hdx","hd1","nx","cw4","D2"],"5d一|1":["hd3","hd5","hd0","tot","nx","n94b","n94a","cw2","c_n","D1"],"5d一|2":["hd3","hd5","hd0","tot","nx","n94b","n94a","cw2","cw0","c_s","D1"],"5d一|3":["hd3","hd5","hd0","tot","d_n","d_nw","cw4","cw3","cw2","c_n","D1"],"5d二|1":["hd3","hd5","hd0","tot","d_n","D2"],"5d二|2":["hd3","hd5","hd0","hdx","hd1","nx","cw4","D2"],"5d二|3":["hd3","hd5","hd0","tot","nx","n94b","n94a","cw2","cw3","d_s","D2"]};
+const STUBKEY={"l3e":"1a","l2e":"1b","l1e":"1c","l1w":"1d","s3w":"2a","s2w":"2b","s1w":"2c","s1s":"2d","g3w":"3a","g2w":"3b","g2e":"3c","w212":"3d","dtw1":"4a","dtw2":"4b","dtn1":"4c","dtn2":"4d","hd1":"5a","hd4":"5b","hd2":"5c","hd3":"5d"};
+const BUILDINGS=[{"name":"立德楼 ③","pts":[[-151.5,-57.6],[-107.3,-57.1],[-107.1,-70.4],[-151.4,-70.9],[-151.5,-57.6]],"h":18.7,"w":"#e8dfc8","r":"#c25031","k":"teach"},{"name":"立德楼 ②","pts":[[-151.4,-93.9],[-107.6,-92.8],[-107.2,-106.3],[-151.1,-107.4],[-151.4,-93.9]],"h":18.7,"w":"#e8dfc8","r":"#c25031","k":"teach"},{"name":"立德楼 ①","pts":[[-152.1,-128.0],[-108.3,-126.9],[-107.9,-140.4],[-151.8,-141.5],[-152.1,-128.0]],"h":18.7,"w":"#e8dfc8","r":"#c25031","k":"teach"},{"name":"尚德楼 ③","pts":[[-79.2,-58.3],[-16.5,-58.2],[-16.5,-71.7],[-79.2,-71.8],[-79.2,-58.3]],"h":18.7,"w":"#e8dfc8","r":"#c25031","k":"teach"},{"name":"尚德楼 ②","pts":[[-75.0,-94.5],[-31.1,-93.5],[-30.8,-107.0],[-74.6,-108.0],[-75.0,-94.5]],"h":18.7,"w":"#e8dfc8","r":"#c25031","k":"teach"},{"name":"尚德楼 ①","pts":[[-73.3,-130.1],[-29.5,-129.1],[-29.1,-142.6],[-73.0,-143.6],[-73.3,-130.1]],"h":18.7,"w":"#e8dfc8","r":"#c25031","k":"teach"},{"name":"格致楼 ③","pts":[[-75.7,-178.4],[-31.8,-178.2],[-31.7,-191.7],[-75.5,-191.9],[-75.7,-178.4]],"h":18.7,"w":"#e8dfc8","r":"#c25031","k":"teach"},{"name":"格致楼 ②","pts":[[-74.2,-215.5],[-30.3,-214.6],[-30.0,-228.1],[-73.9,-229.0],[-74.2,-215.5]],"h":18.7,"w":"#e8dfc8","r":"#c25031","k":"teach"},{"name":"格致楼 ①","pts":[[-156.0,-227.6],[-134.7,-219.8],[-106.7,-217.1],[-106.9,-229.3],[-129.1,-230.7],[-151.5,-238.5],[-156.0,-227.6]],"h":18.7,"w":"#e8dfc8","r":"#c25031","k":"teach"},{"name":"报告厅","pts":[[-139.7,-186.8],[-110.3,-186.6],[-110.1,-205.8],[-139.5,-206.0],[-139.7,-186.8]],"h":13.9,"w":"#e8dfc8","r":"#466276","k":"hall"},{"name":"博物馆","pts":[[-81.1,-36.8],[-73.1,-50.5],[-69.6,-49.4],[-60.3,-46.8],[-49.8,-46.9],[-36.4,-50.8],[-28.2,-36.4],[-34.9,-33.0],[-41.7,-31.4],[-46.6,-30.4],[-54.9,-30.1],[-59.7,-30.2],[-65.6,-31.1],[-71.3,-32.6],[-77.7,-35.1],[-81.1,-36.8]],"h":14.6,"w":"#d9cfb6","r":"#8a7f6e","k":"hall"},{"name":"笃行楼","pts":[[-57.2,31.1],[-57.1,-12.2],[-0.5,-12.2],[-0.4,-46.0],[43.8,-46.0],[43.7,0.0],[9.8,0.0],[9.7,31.1],[-57.2,31.1]],"h":21.8,"w":"#e8dfc8","r":"#c25031","k":"teach"},{"name":"敦行楼","pts":[[8.5,-70.6],[71.7,-70.7],[72.0,-73.1],[76.1,-73.2],[75.9,-91.3],[83.2,-91.4],[83.1,-104.0],[73.7,-103.9],[71.7,-101.7],[9.0,-101.6],[9.0,-98.9],[4.8,-98.9],[4.8,-73.8],[8.5,-73.8],[8.5,-70.6]],"h":24.0,"w":"#e8dfc8","r":"#466276","k":"teach"},{"name":"一饭堂","pts":[[-46.5,68.2],[-11.4,67.6],[-9.9,75.7],[1.7,75.3],[12.5,49.6],[14.3,49.3],[20.5,38.2],[-7.1,38.8],[-7.2,46.7],[-11.5,47.0],[-11.7,43.2],[-14.7,43.4],[-14.9,39.2],[-18.6,36.8],[-22.8,35.9],[-27.8,35.5],[-33.0,35.9],[-38.4,36.5],[-43.3,38.2],[-49.4,40.7],[-53.2,43.5],[-51.8,62.3],[-46.6,62.5],[-46.5,68.2]],"h":16.3,"w":"#efd9c4","r":"#c25031","k":"canteen1"},{"name":"二饭堂","pts":[[-56.1,135.1],[-59.4,133.6],[-54.4,123.1],[-16.2,123.9],[-33.9,166.2],[-40.0,181.1],[-69.1,170.5],[-56.1,135.1]],"h":15.3,"w":"#efd9c4","r":"#c25031","k":"canteen2"},{"name":"厚德楼 ①","pts":[[-154.5,160.4],[-105.8,181.8],[-111.6,194.9],[-160.2,174.5],[-162.2,180.3],[-157.3,181.9],[-158.9,187.0],[-170.2,183.1],[-168.8,162.1],[-161.5,162.0],[-156.6,164.3],[-154.5,160.4]],"h":25.1,"w":"#e8dfc8","r":"#c25031","k":"teach"},{"name":"厚德楼 ②","pts":[[-82.4,207.5],[-76.3,193.9],[-47.8,205.3],[-65.7,249.7],[-72.2,260.4],[-76.8,263.3],[-81.2,262.3],[-88.8,259.2],[-86.9,254.6],[-104.9,248.7],[-99.0,234.1],[-79.2,241.9],[-66.9,213.6],[-82.4,207.5]],"h":25.1,"w":"#e8dfc8","r":"#c25031","k":"teach"},{"name":"图书馆","pts":[[-168.8,228.0],[-167.9,225.9],[-172.7,223.8],[-166.5,209.7],[-162.4,212.9],[-160.5,208.5],[-126.2,223.2],[-134.7,242.6],[-168.8,228.0]],"h":16.5,"w":"#e8dfc8","r":"#466276","k":"hall"},{"name":"体育馆","pts":[[-149.9,280.6],[-91.7,303.6],[-112.3,354.7],[-170.5,331.6],[-149.9,280.6]],"h":25.0,"w":"#e8dfc8","r":"#8f9a9e","k":"hall"},{"name":"教工宿舍","pts":[[-44.7,114.9],[-44.9,99.0],[-14.6,98.3],[-14.4,114.3],[-44.7,114.9]],"h":20.0,"w":"#e3d6bd","r":"#c25031","k":"dorm"},{"name":"至美楼","pts":[[-123.6,143.9],[-116.6,129.1],[-155.8,110.3],[-157.0,95.8],[-136.6,94.8],[-138.1,78.3],[-167.7,77.5],[-172.1,87.8],[-175.8,88.0],[-175.1,105.2],[-167.3,109.7],[-166.5,121.8],[-163.5,127.0],[-123.6,143.9]],"h":18.2,"w":"#e8dfc8","r":"#c25031","k":"teach"},{"name":"至明楼","pts":[[-143.7,68.4],[-143.7,60.0],[-147.9,60.0],[-147.8,51.3],[-147.8,41.9],[-144.7,41.9],[-143.6,41.9],[-143.6,34.0],[-113.9,34.1],[-113.9,45.0],[-137.9,44.9],[-138.0,57.3],[-114.0,57.5],[-114.0,68.5],[-143.7,68.4]],"h":18.2,"w":"#e8dfc8","r":"#c25031","k":"teach"},{"name":"至善楼","pts":[[-176.1,72.7],[-175.7,36.1],[-144.7,36.3],[-144.7,41.9],[-147.8,41.9],[-147.8,51.3],[-156.3,51.2],[-156.6,72.8],[-176.1,72.7]],"h":18.2,"w":"#e8dfc8","r":"#c25031","k":"teach"},{"name":"至贤楼","pts":[[-101.1,115.1],[-101.1,106.7],[-105.3,106.7],[-105.2,88.6],[-101.0,88.7],[-101.0,80.7],[-71.3,80.8],[-71.3,91.8],[-95.3,91.6],[-95.4,104.1],[-71.4,104.2],[-71.4,115.2],[-101.1,115.1]],"h":18.2,"w":"#e8dfc8","r":"#c25031","k":"teach"},{"name":"至诚楼","pts":[[-172.1,23.0],[-171.9,14.7],[-176.2,14.6],[-175.8,-3.5],[-171.7,-3.4],[-171.6,-11.4],[-141.9,-11.0],[-142.1,-0.0],[-166.1,-0.4],[-166.3,12.0],[-142.2,12.4],[-142.4,23.5],[-172.1,23.0]],"h":18.2,"w":"#e8dfc8","r":"#c25031","k":"teach"},{"name":"器材室","pts":[[111.9,-258.9],[113.3,-289.8],[167.1,-287.6],[165.7,-256.6],[111.9,-258.9]],"h":8.0,"w":"#e8dfc8","r":"#466276","k":"hall"},{"name":"雁德楼","pts":[[-39,100],[-22,100],[-22,113],[-39,113]],"h":17.8,"w":"#e8dfc8","r":"#c25031","k":"dorm"},{"name":"鸿德楼","pts":[[-38,81],[-22,81],[-22,94],[-38,94]],"h":15.2,"w":"#e8dfc8","r":"#c25031","k":"dorm"}];
+const DECALS=[{"t":"stadium","pts":[[-1.5,-130.5],[8.1,-130.0],[14.6,-122.4],[24.9,-115.8],[40.5,-111.8],[56.6,-112.8],[71.8,-118.7],[81.1,-126.6],[87.6,-136.7],[92.1,-150.4],[96.8,-150.7],[97.7,-239.3],[92.3,-239.6],[92.7,-249.5],[89.7,-261.5],[82.9,-272.3],[73.5,-280.3],[63.9,-285.2],[53.8,-287.9],[37.7,-288.4],[23.4,-282.1],[12.3,-272.6],[4.3,-259.6],[0.4,-259.4],[-1.5,-130.5]],"c":"#a64b40"},{"t":"court","pts":[[-107.5,131.9],[-93.0,137.9],[-105.8,167.6],[-120.3,161.7],[-107.5,131.9]],"c":"#4e8782"},{"t":"court","pts":[[106.5,-256.1],[143.1,-254.7],[142.6,-219.2],[123.7,-172.5],[105.0,-171.8],[106.5,-256.1]],"c":"#4e8782"},{"t":"court","pts":[[-93.9,71.6],[-75.1,71.7],[-74.7,34.4],[-93.6,34.2],[-93.9,71.6]],"c":"#4e8782"},{"t":"court","pts":[[-116.8,287.4],[-89.4,299.8],[-82.2,284.6],[-111.7,272.8],[-116.8,287.4]],"c":"#517f86"},{"t":"court","pts":[[-82.2,284.6],[-76.9,270.7],[-105.7,259.0],[-111.7,272.8],[-82.2,284.6]],"c":"#517f86"},{"t":"garden","pts":[[-131.2,28.9],[-103.8,29.2],[-67.0,29.5],[-67.1,-15.1],[-110.4,-16.3],[-131.7,-17.0],[-131.2,28.9]],"c":"#7a9a47"},{"t":"plaza","pts":[[-113,-150],[-77,-150],[-77,-188],[-113,-188]],"c":"#d7ceba"},{"t":"plaza","pts":[[-41,-169],[-17,-169],[-17,-149],[-41,-149]],"c":"#d7ceba"},{"t":"hedge","pts":[[-112,-168],[-101,-168],[-101,-152],[-112,-152]],"c":"#5a8322"},{"t":"hedge","pts":[[-86,-168],[-78,-168],[-78,-152],[-86,-152]],"c":"#5a8322"},{"t":"water","pts":[[-35,-171],[-25,-171],[-25,-163],[-35,-163]],"c":"#355d4b"},{"t":"plaza","pts":[[-92.5,180.0],[-93.1,182.9],[-94.7,185.3],[-97.1,186.9],[-100.0,187.5],[-102.9,186.9],[-105.3,185.3],[-106.9,182.9],[-107.5,180.0],[-106.9,177.1],[-105.3,174.7],[-102.9,173.1],[-100.0,172.5],[-97.1,173.1],[-94.7,174.7],[-93.1,177.1]],"c":"#d7ceba"},{"t":"pond","pts":[[-91.0,12.0],[-91.8,14.2],[-94.0,15.9],[-97.2,16.9],[-100.8,16.9],[-104.0,15.9],[-106.2,14.2],[-107.0,12.0],[-106.2,9.8],[-104.0,8.1],[-100.8,7.1],[-97.2,7.1],[-94.0,8.1],[-91.8,9.8]],"c":"#355d4b"},{"t":"plaza","pts":[[-22,-6],[44,-6],[44,6],[-22,6]],"c":"#d7ceba"}];
+const PATHS=[{"w":5.2,"pts":[[-89.5,172.4],[-76.3,139.5],[-74.1,134.9],[-69.9,125.8],[-66.7,114.3],[-66.8,81.3],[-67.0,75.6],[-67.0,34.5],[-67.0,29.5],[-67.1,-15.1]],"c":"#8b8a86"},{"w":5.2,"pts":[[-173.7,-17.7],[-172.4,-160.2],[-171.6,-259.8],[-171.4,-286.4],[-105.2,-286.5],[-90.5,-286.1],[-81.5,-285.8],[-13.1,-283.5],[-12.9,-235.0],[-12.8,-200.8],[-12.7,-158.7],[-12.5,-126.5],[-12.5,-118.0],[-12.3,-78.7],[-12.2,-60.3],[-12.3,-57.0],[-13.3,-39.7],[-17.3,-29.7],[-26.9,-19.7],[-37.2,-16.5],[-67.1,-15.1],[-110.4,-16.3],[-131.7,-17.0],[-173.7,-17.7]],"c":"#8b8a86"},{"w":5.2,"pts":[[-131.7,-17.0],[-131.2,28.9],[-103.8,29.2],[-67.0,29.5]],"c":"#8b8a86"},{"w":5.2,"pts":[[-83.4,182.4],[-84.0,185.4],[-85.8,188.6],[-88.5,190.9],[-91.8,192.3],[-95.5,192.4],[-98.9,191.3],[-101.8,189.1],[-103.7,186.0],[-104.5,182.5],[-104.1,179.0],[-102.5,175.7],[-99.9,173.2],[-96.6,171.7],[-93.0,171.4],[-89.5,172.4],[-86.9,174.1],[-84.9,176.4],[-83.7,179.3],[-83.4,182.4]],"c":"#8b8a86"},{"w":2.3,"pts":[[-99.6,-140.2],[-100.1,-116.7],[-100.8,-79.3],[-101.0,-65.7],[-92.5,-65.7],[-83.5,-65.7],[-83.3,-79.7],[-82.8,-119.1],[-82.5,-142.4]],"c":"#cfc6b6"},{"w":2.3,"pts":[[-106.0,-238.9],[-83.2,-238.7]],"c":"#cfc6b6"},{"w":2.3,"pts":[[-105.2,-286.5],[-105.5,-271.1],[-106.0,-238.9],[-104.4,-229.5],[-103.9,-216.7],[-103.9,-212.2],[-104.1,-178.3]],"c":"#cfc6b6"},{"w":2.3,"pts":[[-83.7,-178.5],[-83.4,-211.6],[-83.2,-238.7],[-82.9,-247.4],[-82.0,-273.7],[-81.5,-285.8]],"c":"#cfc6b6"},{"w":2.3,"pts":[[-77.4,-146.9],[-82.5,-142.4],[-88.6,-139.8],[-95.3,-139.1],[-99.6,-140.2],[-102.4,-140.9],[-108.5,-144.9],[-112.8,-150.6],[-114.9,-157.5],[-114.8,-159.9],[-114.6,-164.8],[-111.8,-171.5],[-106.9,-176.8],[-104.1,-178.3],[-100.5,-180.2],[-93.3,-181.3],[-86.7,-180.1],[-83.7,-178.5],[-80.8,-176.9],[-76.2,-172.0],[-73.4,-165.9],[-72.7,-159.3],[-74.0,-152.7],[-77.4,-146.9]],"c":"#cfc6b6"},{"w":6.5,"pts":[[-165.2,-150.9],[-165.1,-171.5],[-123.7,-171.4],[-123.8,-150.8],[-165.2,-150.9]],"c":"#c9bfae"},{"w":2.3,"pts":[[-172.4,-160.2],[-114.8,-159.9]],"c":"#cfc6b6"},{"w":6.5,"pts":[[-63.1,-148.1],[-62.7,-168.6],[-15.9,-167.7],[-16.4,-147.1],[-63.1,-148.1]],"c":"#c9bfae"},{"w":2.3,"pts":[[-72.7,-159.3],[-12.7,-158.7]],"c":"#cfc6b6"},{"w":2.3,"pts":[[-152.9,-80.1],[-100.8,-79.3]],"c":"#cfc6b6"},{"w":2.3,"pts":[[-152.0,-117.2],[-100.1,-116.7]],"c":"#cfc6b6"},{"w":2.3,"pts":[[-139.3,-213.9],[-103.9,-212.2],[-93.5,-211.7],[-83.4,-211.6],[-21.9,-211.0]],"c":"#cfc6b6"},{"w":2.3,"pts":[[-93.5,-211.7],[-93.3,-181.3]],"c":"#cfc6b6"},{"w":2.3,"pts":[[-83.3,-79.7],[-12.3,-78.7]],"c":"#cfc6b6"},{"w":2.3,"pts":[[-82.8,-119.1],[-12.5,-118.0]],"c":"#cfc6b6"},{"w":2.3,"pts":[[111.7,-167.9],[105.9,-150.2],[91.7,-124.2],[89.1,-120.9],[83.4,-117.1],[77.0,-114.4],[66.6,-110.8],[57.4,-109.1],[43.8,-108.3],[32.2,-109.6],[21.4,-112.4],[14.1,-117.6],[6.5,-125.7],[-12.5,-126.5]],"c":"#cfc6b6"},{"w":2.3,"pts":[[-110.4,-16.3],[-92.8,-39.7],[-92.5,-65.7]],"c":"#cfc6b6"},{"w":2.3,"pts":[[-171.6,-259.8],[-166.2,-259.8],[-162.6,-260.3],[-157.0,-263.0],[-152.5,-265.8],[-150.6,-266.1],[-148.3,-266.1],[-144.4,-265.5],[-138.6,-263.2],[-131.3,-258.5],[-128.3,-257.3],[-125.6,-257.2],[-123.4,-257.8],[-120.7,-259.9],[-117.7,-262.9],[-113.0,-267.8],[-110.5,-270.0],[-108.4,-270.9],[-105.5,-271.1]],"c":"#cfc6b6"},{"w":2.3,"pts":[[-82.9,-247.4],[-79.2,-245.9],[-76.5,-244.3],[-73.6,-244.3],[-71.5,-245.0],[-69.5,-246.6],[-68.4,-248.5],[-68.1,-250.9],[-68.9,-252.6],[-70.1,-254.2],[-72.2,-255.9],[-73.3,-257.9],[-73.3,-260.2],[-72.5,-262.3],[-71.0,-264.9],[-65.1,-271.6],[-57.5,-267.2],[-49.5,-262.7],[-47.2,-261.7],[-44.6,-261.6],[-41.3,-261.3],[-38.5,-260.4],[-36.7,-258.5],[-35.5,-256.6],[-34.9,-254.1],[-33.7,-250.7],[-32.0,-247.7],[-29.0,-244.7],[-25.2,-241.5],[-19.8,-237.9],[-12.9,-235.0]],"c":"#cfc6b6"},{"w":2.3,"pts":[[-82.0,-273.7],[-72.7,-274.1],[-70.1,-273.9],[-67.2,-273.1],[-65.1,-271.6]],"c":"#cfc6b6"},{"w":2.3,"pts":[[-60.6,-200.6],[-12.8,-200.8]],"c":"#cfc6b6"},{"w":5.2,"pts":[[-27.7,208.9],[-31.4,207.4],[-37.0,205.0],[-84.0,185.4]],"c":"#8b8a86"},{"w":2.3,"pts":[[-66.8,81.3],[5.2,80.3]],"c":"#cfc6b6"},{"w":2.3,"pts":[[-67.0,75.6],[-104.0,75.6],[-121.6,75.6],[-152.9,75.6]],"c":"#cfc6b6"},{"w":2.3,"pts":[[-104.0,75.6],[-103.8,29.2]],"c":"#cfc6b6"},{"w":2.3,"pts":[[-121.6,75.6],[-121.7,116.4],[-74.1,134.9]],"c":"#cfc6b6"},{"w":2.3,"pts":[[-67.0,34.5],[23.6,33.7]],"c":"#cfc6b6"},{"w":2.3,"pts":[[-91.8,192.3],[-126.2,274.0]],"c":"#cfc6b6"},{"w":5.2,"pts":[[-173.7,-17.7],[-185.0,-1.0],[-185.0,18.7],[-185.1,186.8],[-183.8,205.7],[-181.0,224.4],[-173.8,245.9],[-166.6,255.1],[-155.0,262.4],[-144.1,267.0],[-136.7,270.0],[-126.2,274.0]],"c":"#8b8a86"},{"w":2.3,"pts":[[-136.7,270.0],[-101.8,189.1]],"c":"#cfc6b6"},{"w":5.2,"pts":[[-12.2,-60.3],[80.5,-59.3]],"c":"#8b8a86"}];
+const ROOMS=[{"b":4,"wing":"敦行楼","floor":1,"num":"101","cx":15,"cy":-87.5,"id":"敦行楼|1|101","label":"敦行楼 1楼 101 教室","stub":"dtw1"},{"b":4,"wing":"敦行楼","floor":1,"num":"102","cx":31,"cy":-87.5,"id":"敦行楼|1|102","label":"敦行楼 1楼 102 教室","stub":"dtn1"},{"b":4,"wing":"敦行楼","floor":1,"num":"103","cx":47,"cy":-87.5,"id":"敦行楼|1|103","label":"敦行楼 1楼 103 教室","stub":"dtn2"},{"b":4,"wing":"敦行楼","floor":1,"num":"104","cx":63,"cy":-87.5,"id":"敦行楼|1|104","label":"敦行楼 1楼 104 教室","stub":"dtw2"},{"b":4,"wing":"敦行楼","floor":2,"num":"201","cx":15,"cy":-87.5,"id":"敦行楼|2|201","label":"敦行楼 2楼 201 教室","stub":"dtw1"},{"b":4,"wing":"敦行楼","floor":2,"num":"202","cx":31,"cy":-87.5,"id":"敦行楼|2|202","label":"敦行楼 2楼 202 教室","stub":"dtn1"},{"b":4,"wing":"敦行楼","floor":2,"num":"203","cx":47,"cy":-87.5,"id":"敦行楼|2|203","label":"敦行楼 2楼 203 教室","stub":"dtn2"},{"b":4,"wing":"敦行楼","floor":2,"num":"204","cx":63,"cy":-87.5,"id":"敦行楼|2|204","label":"敦行楼 2楼 204 教室","stub":"dtw2"},{"b":4,"wing":"敦行楼","floor":3,"num":"301","cx":15,"cy":-87.5,"id":"敦行楼|3|301","label":"敦行楼 3楼 301 教室","stub":"dtw1"},{"b":4,"wing":"敦行楼","floor":3,"num":"302","cx":31,"cy":-87.5,"id":"敦行楼|3|302","label":"敦行楼 3楼 302 教室","stub":"dtn1"},{"b":4,"wing":"敦行楼","floor":3,"num":"303","cx":47,"cy":-87.5,"id":"敦行楼|3|303","label":"敦行楼 3楼 303 教室","stub":"dtn2"},{"b":4,"wing":"敦行楼","floor":3,"num":"304","cx":63,"cy":-87.5,"id":"敦行楼|3|304","label":"敦行楼 3楼 304 教室","stub":"dtw2"},{"b":4,"wing":"敦行楼","floor":4,"num":"401","cx":15,"cy":-87.5,"id":"敦行楼|4|401","label":"敦行楼 4楼 401 教室","stub":"dtw1"},{"b":4,"wing":"敦行楼","floor":4,"num":"402","cx":31,"cy":-87.5,"id":"敦行楼|4|402","label":"敦行楼 4楼 402 教室","stub":"dtn1"},{"b":4,"wing":"敦行楼","floor":4,"num":"403","cx":47,"cy":-87.5,"id":"敦行楼|4|403","label":"敦行楼 4楼 403 教室","stub":"dtn2"},{"b":4,"wing":"敦行楼","floor":4,"num":"404","cx":63,"cy":-87.5,"id":"敦行楼|4|404","label":"敦行楼 4楼 404 教室","stub":"dtw2"},{"b":1,"wing":"立德楼 ③","floor":2,"num":"201","cx":-135.3,"cy":-65.4,"id":"立德楼 ③|2|201","label":"立德楼 ③ 2楼 201 教室","stub":"l3e"},{"b":1,"wing":"立德楼 ③","floor":2,"num":"202","cx":-127.1,"cy":-65.3,"id":"立德楼 ③|2|202","label":"立德楼 ③ 2楼 202 教室","stub":"l3e"},{"b":1,"wing":"立德楼 ③","floor":2,"num":"203","cx":-118.8,"cy":-65.2,"id":"立德楼 ③|2|203","label":"立德楼 ③ 2楼 203 教室","stub":"l3e"},{"b":1,"wing":"立德楼 ③","floor":3,"num":"301","cx":-135.3,"cy":-65.4,"id":"立德楼 ③|3|301","label":"立德楼 ③ 3楼 301 教室","stub":"l3e"},{"b":1,"wing":"立德楼 ③","floor":3,"num":"302","cx":-127.1,"cy":-65.3,"id":"立德楼 ③|3|302","label":"立德楼 ③ 3楼 302 教室","stub":"l3e"},{"b":1,"wing":"立德楼 ③","floor":3,"num":"303","cx":-118.8,"cy":-65.2,"id":"立德楼 ③|3|303","label":"立德楼 ③ 3楼 303 教室","stub":"l3e"},{"b":1,"wing":"立德楼 ③","floor":4,"num":"401","cx":-135.3,"cy":-65.4,"id":"立德楼 ③|4|401","label":"立德楼 ③ 4楼 401 教室","stub":"l3e"},{"b":1,"wing":"立德楼 ③","floor":4,"num":"402","cx":-127.1,"cy":-65.3,"id":"立德楼 ③|4|402","label":"立德楼 ③ 4楼 402 教室","stub":"l3e"},{"b":1,"wing":"立德楼 ③","floor":4,"num":"403","cx":-118.8,"cy":-65.2,"id":"立德楼 ③|4|403","label":"立德楼 ③ 4楼 403 教室","stub":"l3e"},{"b":1,"wing":"立德楼 ②","floor":2,"num":"201","cx":-135.2,"cy":-101.6,"id":"立德楼 ②|2|201","label":"立德楼 ② 2楼 201 教室","stub":"l2e"},{"b":1,"wing":"立德楼 ②","floor":2,"num":"202","cx":-127.1,"cy":-101.4,"id":"立德楼 ②|2|202","label":"立德楼 ② 2楼 202 教室","stub":"l2e"},{"b":1,"wing":"立德楼 ②","floor":2,"num":"203","cx":-118.9,"cy":-101.2,"id":"立德楼 ②|2|203","label":"立德楼 ② 2楼 203 教室","stub":"l2e"},{"b":1,"wing":"立德楼 ②","floor":3,"num":"301","cx":-135.2,"cy":-101.6,"id":"立德楼 ②|3|301","label":"立德楼 ② 3楼 301 教室","stub":"l2e"},{"b":1,"wing":"立德楼 ②","floor":3,"num":"302","cx":-127.1,"cy":-101.4,"id":"立德楼 ②|3|302","label":"立德楼 ② 3楼 302 教室","stub":"l2e"},{"b":1,"wing":"立德楼 ②","floor":3,"num":"303","cx":-118.9,"cy":-101.2,"id":"立德楼 ②|3|303","label":"立德楼 ② 3楼 303 教室","stub":"l2e"},{"b":1,"wing":"立德楼 ②","floor":4,"num":"401","cx":-135.2,"cy":-101.6,"id":"立德楼 ②|4|401","label":"立德楼 ② 4楼 401 教室","stub":"l2e"},{"b":1,"wing":"立德楼 ②","floor":4,"num":"402","cx":-127.1,"cy":-101.4,"id":"立德楼 ②|4|402","label":"立德楼 ② 4楼 402 教室","stub":"l2e"},{"b":1,"wing":"立德楼 ②","floor":4,"num":"403","cx":-118.9,"cy":-101.2,"id":"立德楼 ②|4|403","label":"立德楼 ② 4楼 403 教室","stub":"l2e"},{"b":1,"wing":"立德楼 ①","floor":1,"num":"101","cx":-135.9,"cy":-135.7,"id":"立德楼 ①|1|101","label":"立德楼 ① 1楼 101 教室","stub":"l1w"},{"b":1,"wing":"立德楼 ①","floor":1,"num":"102","cx":-127.7,"cy":-135.5,"id":"立德楼 ①|1|102","label":"立德楼 ① 1楼 102 教室","stub":"l1e"},{"b":1,"wing":"立德楼 ①","floor":1,"num":"103","cx":-119.6,"cy":-135.3,"id":"立德楼 ①|1|103","label":"立德楼 ① 1楼 103 教室","stub":"l1e"},{"b":1,"wing":"立德楼 ①","floor":2,"num":"201","cx":-135.9,"cy":-135.7,"id":"立德楼 ①|2|201","label":"立德楼 ① 2楼 201 教室","stub":"l1w"},{"b":1,"wing":"立德楼 ①","floor":2,"num":"202","cx":-127.7,"cy":-135.5,"id":"立德楼 ①|2|202","label":"立德楼 ① 2楼 202 教室","stub":"l1e"},{"b":1,"wing":"立德楼 ①","floor":2,"num":"203","cx":-119.6,"cy":-135.3,"id":"立德楼 ①|2|203","label":"立德楼 ① 2楼 203 教室","stub":"l1e"},{"b":1,"wing":"立德楼 ①","floor":3,"num":"301","cx":-135.9,"cy":-135.7,"id":"立德楼 ①|3|301","label":"立德楼 ① 3楼 301 教室","stub":"l1w"},{"b":1,"wing":"立德楼 ①","floor":3,"num":"302","cx":-127.7,"cy":-135.5,"id":"立德楼 ①|3|302","label":"立德楼 ① 3楼 302 教室","stub":"l1e"},{"b":1,"wing":"立德楼 ①","floor":3,"num":"303","cx":-119.6,"cy":-135.3,"id":"立德楼 ①|3|303","label":"立德楼 ① 3楼 303 教室","stub":"l1e"},{"b":1,"wing":"立德楼 ①","floor":4,"num":"401","cx":-135.9,"cy":-135.7,"id":"立德楼 ①|4|401","label":"立德楼 ① 4楼 401 教室","stub":"l1w"},{"b":1,"wing":"立德楼 ①","floor":4,"num":"402","cx":-127.7,"cy":-135.5,"id":"立德楼 ①|4|402","label":"立德楼 ① 4楼 402 教室","stub":"l1e"},{"b":1,"wing":"立德楼 ①","floor":4,"num":"403","cx":-119.6,"cy":-135.3,"id":"立德楼 ①|4|403","label":"立德楼 ① 4楼 403 教室","stub":"l1e"},{"b":2,"wing":"尚德楼 ③","floor":1,"num":"101","cx":-64.7,"cy":-66.4,"id":"尚德楼 ③|1|101","label":"尚德楼 ③ 1楼 101 教室","stub":"s3w"},{"b":2,"wing":"尚德楼 ③","floor":1,"num":"102","cx":-56.6,"cy":-66.4,"id":"尚德楼 ③|1|102","label":"尚德楼 ③ 1楼 102 教室","stub":"s3w"},{"b":2,"wing":"尚德楼 ③","floor":1,"num":"103","cx":-48.6,"cy":-66.4,"id":"尚德楼 ③|1|103","label":"尚德楼 ③ 1楼 103 教室","stub":"s3w"},{"b":2,"wing":"尚德楼 ③","floor":1,"num":"104","cx":-40.5,"cy":-66.4,"id":"尚德楼 ③|1|104","label":"尚德楼 ③ 1楼 104 教室","stub":"s3w"},{"b":2,"wing":"尚德楼 ③","floor":1,"num":"105","cx":-32.5,"cy":-66.3,"id":"尚德楼 ③|1|105","label":"尚德楼 ③ 1楼 105 教室","stub":"s3w"},{"b":2,"wing":"尚德楼 ③","floor":2,"num":"201","cx":-64.7,"cy":-66.4,"id":"尚德楼 ③|2|201","label":"尚德楼 ③ 2楼 201 教室","stub":"s3w"},{"b":2,"wing":"尚德楼 ③","floor":2,"num":"202","cx":-56.6,"cy":-66.4,"id":"尚德楼 ③|2|202","label":"尚德楼 ③ 2楼 202 教室","stub":"s3w"},{"b":2,"wing":"尚德楼 ③","floor":2,"num":"203","cx":-48.6,"cy":-66.4,"id":"尚德楼 ③|2|203","label":"尚德楼 ③ 2楼 203 教室","stub":"s3w"},{"b":2,"wing":"尚德楼 ③","floor":2,"num":"204","cx":-40.5,"cy":-66.4,"id":"尚德楼 ③|2|204","label":"尚德楼 ③ 2楼 204 教室","stub":"s3w"},{"b":2,"wing":"尚德楼 ③","floor":2,"num":"205","cx":-32.5,"cy":-66.3,"id":"尚德楼 ③|2|205","label":"尚德楼 ③ 2楼 205 教室","stub":"s3w"},{"b":2,"wing":"尚德楼 ③","floor":3,"num":"301","cx":-64.7,"cy":-66.4,"id":"尚德楼 ③|3|301","label":"尚德楼 ③ 3楼 301 教室","stub":"s3w"},{"b":2,"wing":"尚德楼 ③","floor":3,"num":"302","cx":-56.6,"cy":-66.4,"id":"尚德楼 ③|3|302","label":"尚德楼 ③ 3楼 302 教室","stub":"s3w"},{"b":2,"wing":"尚德楼 ③","floor":3,"num":"303","cx":-48.6,"cy":-66.4,"id":"尚德楼 ③|3|303","label":"尚德楼 ③ 3楼 303 教室","stub":"s3w"},{"b":2,"wing":"尚德楼 ③","floor":3,"num":"304","cx":-40.5,"cy":-66.4,"id":"尚德楼 ③|3|304","label":"尚德楼 ③ 3楼 304 教室","stub":"s3w"},{"b":2,"wing":"尚德楼 ③","floor":3,"num":"305","cx":-32.5,"cy":-66.3,"id":"尚德楼 ③|3|305","label":"尚德楼 ③ 3楼 305 教室","stub":"s3w"},{"b":2,"wing":"尚德楼 ③","floor":4,"num":"401","cx":-64.7,"cy":-66.4,"id":"尚德楼 ③|4|401","label":"尚德楼 ③ 4楼 401 教室","stub":"s3w"},{"b":2,"wing":"尚德楼 ③","floor":4,"num":"402","cx":-56.6,"cy":-66.4,"id":"尚德楼 ③|4|402","label":"尚德楼 ③ 4楼 402 教室","stub":"s3w"},{"b":2,"wing":"尚德楼 ③","floor":4,"num":"403","cx":-48.6,"cy":-66.4,"id":"尚德楼 ③|4|403","label":"尚德楼 ③ 4楼 403 教室","stub":"s3w"},{"b":2,"wing":"尚德楼 ③","floor":4,"num":"404","cx":-40.5,"cy":-66.4,"id":"尚德楼 ③|4|404","label":"尚德楼 ③ 4楼 404 教室","stub":"s3w"},{"b":2,"wing":"尚德楼 ③","floor":4,"num":"405","cx":-32.5,"cy":-66.3,"id":"尚德楼 ③|4|405","label":"尚德楼 ③ 4楼 405 教室","stub":"s3w"},{"b":2,"wing":"尚德楼 ②","floor":1,"num":"101","cx":-63.2,"cy":-102.4,"id":"尚德楼 ②|1|101","label":"尚德楼 ② 1楼 101 教室","stub":"s2w"},{"b":2,"wing":"尚德楼 ②","floor":1,"num":"102","cx":-55.1,"cy":-102.2,"id":"尚德楼 ②|1|102","label":"尚德楼 ② 1楼 102 教室","stub":"s2w"},{"b":2,"wing":"尚德楼 ②","floor":1,"num":"103","cx":-46.9,"cy":-102.0,"id":"尚德楼 ②|1|103","label":"尚德楼 ② 1楼 103 教室","stub":"s2w"},{"b":2,"wing":"尚德楼 ②","floor":2,"num":"201","cx":-63.2,"cy":-102.4,"id":"尚德楼 ②|2|201","label":"尚德楼 ② 2楼 201 教室","stub":"s2w"},{"b":2,"wing":"尚德楼 ②","floor":2,"num":"202","cx":-55.1,"cy":-102.2,"id":"尚德楼 ②|2|202","label":"尚德楼 ② 2楼 202 教室","stub":"s2w"},{"b":2,"wing":"尚德楼 ②","floor":2,"num":"203","cx":-46.9,"cy":-102.0,"id":"尚德楼 ②|2|203","label":"尚德楼 ② 2楼 203 教室","stub":"s2w"},{"b":2,"wing":"尚德楼 ②","floor":3,"num":"301","cx":-63.2,"cy":-102.4,"id":"尚德楼 ②|3|301","label":"尚德楼 ② 3楼 301 教室","stub":"s2w"},{"b":2,"wing":"尚德楼 ②","floor":3,"num":"302","cx":-55.1,"cy":-102.2,"id":"尚德楼 ②|3|302","label":"尚德楼 ② 3楼 302 教室","stub":"s2w"},{"b":2,"wing":"尚德楼 ②","floor":3,"num":"303","cx":-46.9,"cy":-102.0,"id":"尚德楼 ②|3|303","label":"尚德楼 ② 3楼 303 教室","stub":"s2w"},{"b":2,"wing":"尚德楼 ②","floor":4,"num":"401","cx":-63.2,"cy":-102.4,"id":"尚德楼 ②|4|401","label":"尚德楼 ② 4楼 401 教室","stub":"s2w"},{"b":2,"wing":"尚德楼 ②","floor":4,"num":"402","cx":-55.1,"cy":-102.2,"id":"尚德楼 ②|4|402","label":"尚德楼 ② 4楼 402 教室","stub":"s2w"},{"b":2,"wing":"尚德楼 ②","floor":4,"num":"403","cx":-46.9,"cy":-102.0,"id":"尚德楼 ②|4|403","label":"尚德楼 ② 4楼 403 教室","stub":"s2w"},{"b":2,"wing":"尚德楼 ①","floor":1,"num":"101","cx":-61.6,"cy":-137.9,"id":"尚德楼 ①|1|101","label":"尚德楼 ① 1楼 101 教室","stub":"s1w"},{"b":2,"wing":"尚德楼 ①","floor":1,"num":"102","cx":-53.4,"cy":-137.7,"id":"尚德楼 ①|1|102","label":"尚德楼 ① 1楼 102 教室","stub":"s1w"},{"b":2,"wing":"尚德楼 ①","floor":1,"num":"103","cx":-45.3,"cy":-137.5,"id":"尚德楼 ①|1|103","label":"尚德楼 ① 1楼 103 教室","stub":"s1s"},{"b":2,"wing":"尚德楼 ①","floor":2,"num":"201","cx":-61.6,"cy":-137.9,"id":"尚德楼 ①|2|201","label":"尚德楼 ① 2楼 201 教室","stub":"s1w"},{"b":2,"wing":"尚德楼 ①","floor":2,"num":"202","cx":-53.4,"cy":-137.7,"id":"尚德楼 ①|2|202","label":"尚德楼 ① 2楼 202 教室","stub":"s1w"},{"b":2,"wing":"尚德楼 ①","floor":2,"num":"203","cx":-45.3,"cy":-137.5,"id":"尚德楼 ①|2|203","label":"尚德楼 ① 2楼 203 教室","stub":"s1s"},{"b":2,"wing":"尚德楼 ①","floor":3,"num":"301","cx":-61.6,"cy":-137.9,"id":"尚德楼 ①|3|301","label":"尚德楼 ① 3楼 301 教室","stub":"s1w"},{"b":2,"wing":"尚德楼 ①","floor":3,"num":"302","cx":-53.4,"cy":-137.7,"id":"尚德楼 ①|3|302","label":"尚德楼 ① 3楼 302 教室","stub":"s1w"},{"b":2,"wing":"尚德楼 ①","floor":3,"num":"303","cx":-45.3,"cy":-137.5,"id":"尚德楼 ①|3|303","label":"尚德楼 ① 3楼 303 教室","stub":"s1s"},{"b":2,"wing":"尚德楼 ①","floor":4,"num":"401","cx":-61.6,"cy":-137.9,"id":"尚德楼 ①|4|401","label":"尚德楼 ① 4楼 401 教室","stub":"s1w"},{"b":2,"wing":"尚德楼 ①","floor":4,"num":"402","cx":-53.4,"cy":-137.7,"id":"尚德楼 ①|4|402","label":"尚德楼 ① 4楼 402 教室","stub":"s1w"},{"b":2,"wing":"尚德楼 ①","floor":4,"num":"403","cx":-45.3,"cy":-137.5,"id":"尚德楼 ①|4|403","label":"尚德楼 ① 4楼 403 教室","stub":"s1s"},{"b":3,"wing":"格致楼 ③","floor":1,"num":"101","cx":-64.0,"cy":-186.5,"id":"格致楼 ③|1|101","label":"格致楼 ③ 1楼 101 教室","stub":"g3w"},{"b":3,"wing":"格致楼 ③","floor":1,"num":"102","cx":-55.9,"cy":-186.4,"id":"格致楼 ③|1|102","label":"格致楼 ③ 1楼 102 教室","stub":"g3w"},{"b":3,"wing":"格致楼 ③","floor":1,"num":"103","cx":-47.8,"cy":-186.4,"id":"格致楼 ③|1|103","label":"格致楼 ③ 1楼 103 教室","stub":"g3w"},{"b":3,"wing":"格致楼 ③","floor":2,"num":"201","cx":-64.0,"cy":-186.5,"id":"格致楼 ③|2|201","label":"格致楼 ③ 2楼 201 教室","stub":"g3w"},{"b":3,"wing":"格致楼 ③","floor":2,"num":"202","cx":-55.9,"cy":-186.4,"id":"格致楼 ③|2|202","label":"格致楼 ③ 2楼 202 教室","stub":"g3w"},{"b":3,"wing":"格致楼 ③","floor":2,"num":"203","cx":-47.8,"cy":-186.4,"id":"格致楼 ③|2|203","label":"格致楼 ③ 2楼 203 教室","stub":"g3w"},{"b":3,"wing":"格致楼 ③","floor":3,"num":"301","cx":-64.0,"cy":-186.5,"id":"格致楼 ③|3|301","label":"格致楼 ③ 3楼 301 教室","stub":"g3w"},{"b":3,"wing":"格致楼 ③","floor":3,"num":"302","cx":-55.9,"cy":-186.4,"id":"格致楼 ③|3|302","label":"格致楼 ③ 3楼 302 教室","stub":"g3w"},{"b":3,"wing":"格致楼 ③","floor":3,"num":"303","cx":-47.8,"cy":-186.4,"id":"格致楼 ③|3|303","label":"格致楼 ③ 3楼 303 教室","stub":"g3w"},{"b":3,"wing":"格致楼 ③","floor":4,"num":"401","cx":-64.0,"cy":-186.5,"id":"格致楼 ③|4|401","label":"格致楼 ③ 4楼 401 教室","stub":"g3w"},{"b":3,"wing":"格致楼 ③","floor":4,"num":"402","cx":-55.9,"cy":-186.4,"id":"格致楼 ③|4|402","label":"格致楼 ③ 4楼 402 教室","stub":"g3w"},{"b":3,"wing":"格致楼 ③","floor":4,"num":"403","cx":-47.8,"cy":-186.4,"id":"格致楼 ③|4|403","label":"格致楼 ③ 4楼 403 教室","stub":"g3w"},{"b":3,"wing":"格致楼 ②","floor":1,"num":"101","cx":-62.5,"cy":-223.3,"id":"格致楼 ②|1|101","label":"格致楼 ② 1楼 101 教室","stub":"g2w"},{"b":3,"wing":"格致楼 ②","floor":1,"num":"102","cx":-54.3,"cy":-223.2,"id":"格致楼 ②|1|102","label":"格致楼 ② 1楼 102 教室","stub":"g2e"},{"b":3,"wing":"格致楼 ②","floor":1,"num":"103","cx":-46.2,"cy":-223.0,"id":"格致楼 ②|1|103","label":"格致楼 ② 1楼 103 教室","stub":"g2e"},{"b":3,"wing":"格致楼 ②","floor":2,"num":"201","cx":-62.5,"cy":-223.3,"id":"格致楼 ②|2|201","label":"格致楼 ② 2楼 201 教室","stub":"g2w"},{"b":3,"wing":"格致楼 ②","floor":2,"num":"202","cx":-54.3,"cy":-223.2,"id":"格致楼 ②|2|202","label":"格致楼 ② 2楼 202 教室","stub":"g2e"},{"b":3,"wing":"格致楼 ②","floor":2,"num":"203","cx":-46.2,"cy":-223.0,"id":"格致楼 ②|2|203","label":"格致楼 ② 2楼 203 教室","stub":"g2e"},{"b":3,"wing":"格致楼 ②","floor":3,"num":"301","cx":-62.5,"cy":-223.3,"id":"格致楼 ②|3|301","label":"格致楼 ② 3楼 301 教室","stub":"g2w"},{"b":3,"wing":"格致楼 ②","floor":3,"num":"302","cx":-54.3,"cy":-223.2,"id":"格致楼 ②|3|302","label":"格致楼 ② 3楼 302 教室","stub":"g2e"},{"b":3,"wing":"格致楼 ②","floor":3,"num":"303","cx":-46.2,"cy":-223.0,"id":"格致楼 ②|3|303","label":"格致楼 ② 3楼 303 教室","stub":"g2e"},{"b":3,"wing":"格致楼 ②","floor":4,"num":"401","cx":-62.5,"cy":-223.3,"id":"格致楼 ②|4|401","label":"格致楼 ② 4楼 401 教室","stub":"g2w"},{"b":3,"wing":"格致楼 ②","floor":4,"num":"402","cx":-54.3,"cy":-223.2,"id":"格致楼 ②|4|402","label":"格致楼 ② 4楼 402 教室","stub":"g2e"},{"b":3,"wing":"格致楼 ②","floor":4,"num":"403","cx":-46.2,"cy":-223.0,"id":"格致楼 ②|4|403","label":"格致楼 ② 4楼 403 教室","stub":"g2e"},{"b":5,"wing":"厚德楼 ①","floor":2,"num":"201","cx":-147.7,"cy":171.5,"id":"厚德楼 ①|2|201","label":"厚德楼 ① 2楼 201 教室","stub":"hd1"},{"b":5,"wing":"厚德楼 ①","floor":2,"num":"202","cx":-140.3,"cy":174.6,"id":"厚德楼 ①|2|202","label":"厚德楼 ① 2楼 202 教室","stub":"hd1"},{"b":5,"wing":"厚德楼 ①","floor":2,"num":"203","cx":-132.9,"cy":177.7,"id":"厚德楼 ①|2|203","label":"厚德楼 ① 2楼 203 教室","stub":"hd1"},{"b":5,"wing":"厚德楼 ①","floor":2,"num":"204","cx":-125.6,"cy":180.9,"id":"厚德楼 ①|2|204","label":"厚德楼 ① 2楼 204 教室","stub":"hd4"},{"b":5,"wing":"厚德楼 ①","floor":2,"num":"205","cx":-118.2,"cy":184.0,"id":"厚德楼 ①|2|205","label":"厚德楼 ① 2楼 205 教室","stub":"hd4"},{"b":5,"wing":"厚德楼 ①","floor":3,"num":"301","cx":-147.7,"cy":171.5,"id":"厚德楼 ①|3|301","label":"厚德楼 ① 3楼 301 教室","stub":"hd1"},{"b":5,"wing":"厚德楼 ①","floor":3,"num":"302","cx":-140.3,"cy":174.6,"id":"厚德楼 ①|3|302","label":"厚德楼 ① 3楼 302 教室","stub":"hd1"},{"b":5,"wing":"厚德楼 ①","floor":3,"num":"303","cx":-132.9,"cy":177.7,"id":"厚德楼 ①|3|303","label":"厚德楼 ① 3楼 303 教室","stub":"hd1"},{"b":5,"wing":"厚德楼 ①","floor":3,"num":"304","cx":-125.6,"cy":180.9,"id":"厚德楼 ①|3|304","label":"厚德楼 ① 3楼 304 教室","stub":"hd4"},{"b":5,"wing":"厚德楼 ①","floor":3,"num":"305","cx":-118.2,"cy":184.0,"id":"厚德楼 ①|3|305","label":"厚德楼 ① 3楼 305 教室","stub":"hd4"},{"b":5,"wing":"厚德楼 ①","floor":4,"num":"401","cx":-147.7,"cy":171.5,"id":"厚德楼 ①|4|401","label":"厚德楼 ① 4楼 401 教室","stub":"hd1"},{"b":5,"wing":"厚德楼 ①","floor":4,"num":"402","cx":-140.3,"cy":174.6,"id":"厚德楼 ①|4|402","label":"厚德楼 ① 4楼 402 教室","stub":"hd1"},{"b":5,"wing":"厚德楼 ①","floor":4,"num":"403","cx":-132.9,"cy":177.7,"id":"厚德楼 ①|4|403","label":"厚德楼 ① 4楼 403 教室","stub":"hd1"},{"b":5,"wing":"厚德楼 ①","floor":4,"num":"404","cx":-125.6,"cy":180.9,"id":"厚德楼 ①|4|404","label":"厚德楼 ① 4楼 404 教室","stub":"hd4"},{"b":5,"wing":"厚德楼 ①","floor":4,"num":"405","cx":-118.2,"cy":184.0,"id":"厚德楼 ①|4|405","label":"厚德楼 ① 4楼 405 教室","stub":"hd4"},{"b":5,"wing":"厚德楼 ①","floor":5,"num":"501","cx":-147.7,"cy":171.5,"id":"厚德楼 ①|5|501","label":"厚德楼 ① 5楼 501 教室","stub":"hd1"},{"b":5,"wing":"厚德楼 ①","floor":5,"num":"502","cx":-140.3,"cy":174.6,"id":"厚德楼 ①|5|502","label":"厚德楼 ① 5楼 502 教室","stub":"hd1"},{"b":5,"wing":"厚德楼 ①","floor":5,"num":"503","cx":-132.9,"cy":177.7,"id":"厚德楼 ①|5|503","label":"厚德楼 ① 5楼 503 教室","stub":"hd1"},{"b":5,"wing":"厚德楼 ①","floor":5,"num":"504","cx":-125.6,"cy":180.9,"id":"厚德楼 ①|5|504","label":"厚德楼 ① 5楼 504 教室","stub":"hd4"},{"b":5,"wing":"厚德楼 ①","floor":5,"num":"505","cx":-118.2,"cy":184.0,"id":"厚德楼 ①|5|505","label":"厚德楼 ① 5楼 505 教室","stub":"hd4"},{"b":5,"wing":"厚德楼 ②","floor":1,"num":"101","cx":-98.4,"cy":242.6,"id":"厚德楼 ②|1|101","label":"厚德楼 ② 1楼 101 教室","stub":"hd2"},{"b":5,"wing":"厚德楼 ②","floor":1,"num":"102","cx":-74.4,"cy":202.7,"id":"厚德楼 ②|1|102","label":"厚德楼 ② 1楼 102 教室","stub":"hd2"},{"b":5,"wing":"厚德楼 ②","floor":1,"num":"103","cx":-92.1,"cy":245.3,"id":"厚德楼 ②|1|103","label":"厚德楼 ② 1楼 103 教室","stub":"hd2"},{"b":5,"wing":"厚德楼 ②","floor":1,"num":"104","cx":-65.0,"cy":206.7,"id":"厚德楼 ②|1|104","label":"厚德楼 ② 1楼 104 教室","stub":"hd2"},{"b":5,"wing":"厚德楼 ②","floor":1,"num":"105","cx":-81.0,"cy":250.0,"id":"厚德楼 ②|1|105","label":"厚德楼 ② 1楼 105 教室","stub":"hd2"},{"b":5,"wing":"厚德楼 ②","floor":1,"num":"106","cx":-66.7,"cy":232.2,"id":"厚德楼 ②|1|106","label":"厚德楼 ② 1楼 106 教室","stub":"hd2"},{"b":5,"wing":"厚德楼 ②","floor":1,"num":"107","cx":-63.1,"cy":223.7,"id":"厚德楼 ②|1|107","label":"厚德楼 ② 1楼 107 教室","stub":"hd3"},{"b":5,"wing":"厚德楼 ②","floor":1,"num":"108","cx":-55.6,"cy":210.7,"id":"厚德楼 ②|1|108","label":"厚德楼 ② 1楼 108 教室","stub":"hd3"},{"b":5,"wing":"厚德楼 ②","floor":1,"num":"109","cx":-73.4,"cy":253.3,"id":"厚德楼 ②|1|109","label":"厚德楼 ② 1楼 109 教室","stub":"hd3"},{"b":5,"wing":"厚德楼 ②","floor":2,"num":"201","cx":-98.4,"cy":242.6,"id":"厚德楼 ②|2|201","label":"厚德楼 ② 2楼 201 教室","stub":"hd2"},{"b":5,"wing":"厚德楼 ②","floor":2,"num":"202","cx":-74.4,"cy":202.7,"id":"厚德楼 ②|2|202","label":"厚德楼 ② 2楼 202 教室","stub":"hd2"},{"b":5,"wing":"厚德楼 ②","floor":2,"num":"203","cx":-92.1,"cy":245.3,"id":"厚德楼 ②|2|203","label":"厚德楼 ② 2楼 203 教室","stub":"hd2"},{"b":5,"wing":"厚德楼 ②","floor":2,"num":"204","cx":-65.0,"cy":206.7,"id":"厚德楼 ②|2|204","label":"厚德楼 ② 2楼 204 教室","stub":"hd2"},{"b":5,"wing":"厚德楼 ②","floor":2,"num":"205","cx":-81.0,"cy":250.0,"id":"厚德楼 ②|2|205","label":"厚德楼 ② 2楼 205 教室","stub":"hd2"},{"b":5,"wing":"厚德楼 ②","floor":2,"num":"206","cx":-66.7,"cy":232.2,"id":"厚德楼 ②|2|206","label":"厚德楼 ② 2楼 206 教室","stub":"hd2"},{"b":5,"wing":"厚德楼 ②","floor":2,"num":"207","cx":-63.1,"cy":223.7,"id":"厚德楼 ②|2|207","label":"厚德楼 ② 2楼 207 教室","stub":"hd3"},{"b":5,"wing":"厚德楼 ②","floor":2,"num":"208","cx":-55.6,"cy":210.7,"id":"厚德楼 ②|2|208","label":"厚德楼 ② 2楼 208 教室","stub":"hd3"},{"b":5,"wing":"厚德楼 ②","floor":2,"num":"209","cx":-73.4,"cy":253.3,"id":"厚德楼 ②|2|209","label":"厚德楼 ② 2楼 209 教室","stub":"hd3"},{"b":5,"wing":"厚德楼 ②","floor":3,"num":"301","cx":-98.4,"cy":242.6,"id":"厚德楼 ②|3|301","label":"厚德楼 ② 3楼 301 教室","stub":"hd2"},{"b":5,"wing":"厚德楼 ②","floor":3,"num":"302","cx":-74.4,"cy":202.7,"id":"厚德楼 ②|3|302","label":"厚德楼 ② 3楼 302 教室","stub":"hd2"},{"b":5,"wing":"厚德楼 ②","floor":3,"num":"303","cx":-92.1,"cy":245.3,"id":"厚德楼 ②|3|303","label":"厚德楼 ② 3楼 303 教室","stub":"hd2"},{"b":5,"wing":"厚德楼 ②","floor":3,"num":"304","cx":-65.0,"cy":206.7,"id":"厚德楼 ②|3|304","label":"厚德楼 ② 3楼 304 教室","stub":"hd2"},{"b":5,"wing":"厚德楼 ②","floor":3,"num":"305","cx":-81.0,"cy":250.0,"id":"厚德楼 ②|3|305","label":"厚德楼 ② 3楼 305 教室","stub":"hd2"},{"b":5,"wing":"厚德楼 ②","floor":3,"num":"306","cx":-66.7,"cy":232.2,"id":"厚德楼 ②|3|306","label":"厚德楼 ② 3楼 306 教室","stub":"hd2"},{"b":5,"wing":"厚德楼 ②","floor":3,"num":"307","cx":-63.1,"cy":223.7,"id":"厚德楼 ②|3|307","label":"厚德楼 ② 3楼 307 教室","stub":"hd3"},{"b":5,"wing":"厚德楼 ②","floor":3,"num":"308","cx":-55.6,"cy":210.7,"id":"厚德楼 ②|3|308","label":"厚德楼 ② 3楼 308 教室","stub":"hd3"},{"b":5,"wing":"厚德楼 ②","floor":3,"num":"309","cx":-73.4,"cy":253.3,"id":"厚德楼 ②|3|309","label":"厚德楼 ② 3楼 309 教室","stub":"hd3"},{"b":5,"wing":"厚德楼 ②","floor":4,"num":"401","cx":-98.4,"cy":242.6,"id":"厚德楼 ②|4|401","label":"厚德楼 ② 4楼 401 教室","stub":"hd2"},{"b":5,"wing":"厚德楼 ②","floor":4,"num":"402","cx":-74.4,"cy":202.7,"id":"厚德楼 ②|4|402","label":"厚德楼 ② 4楼 402 教室","stub":"hd2"},{"b":5,"wing":"厚德楼 ②","floor":4,"num":"403","cx":-92.1,"cy":245.3,"id":"厚德楼 ②|4|403","label":"厚德楼 ② 4楼 403 教室","stub":"hd2"},{"b":5,"wing":"厚德楼 ②","floor":4,"num":"404","cx":-65.0,"cy":206.7,"id":"厚德楼 ②|4|404","label":"厚德楼 ② 4楼 404 教室","stub":"hd2"},{"b":5,"wing":"厚德楼 ②","floor":4,"num":"405","cx":-81.0,"cy":250.0,"id":"厚德楼 ②|4|405","label":"厚德楼 ② 4楼 405 教室","stub":"hd2"},{"b":5,"wing":"厚德楼 ②","floor":4,"num":"406","cx":-66.7,"cy":232.2,"id":"厚德楼 ②|4|406","label":"厚德楼 ② 4楼 406 教室","stub":"hd2"},{"b":5,"wing":"厚德楼 ②","floor":4,"num":"407","cx":-63.1,"cy":223.7,"id":"厚德楼 ②|4|407","label":"厚德楼 ② 4楼 407 教室","stub":"hd3"},{"b":5,"wing":"厚德楼 ②","floor":4,"num":"408","cx":-55.6,"cy":210.7,"id":"厚德楼 ②|4|408","label":"厚德楼 ② 4楼 408 教室","stub":"hd3"},{"b":5,"wing":"厚德楼 ②","floor":4,"num":"409","cx":-73.4,"cy":253.3,"id":"厚德楼 ②|4|409","label":"厚德楼 ② 4楼 409 教室","stub":"hd3"},{"b":5,"wing":"厚德楼 ②","floor":5,"num":"501","cx":-98.4,"cy":242.6,"id":"厚德楼 ②|5|501","label":"厚德楼 ② 5楼 501 教室","stub":"hd2"},{"b":5,"wing":"厚德楼 ②","floor":5,"num":"502","cx":-74.4,"cy":202.7,"id":"厚德楼 ②|5|502","label":"厚德楼 ② 5楼 502 教室","stub":"hd2"},{"b":5,"wing":"厚德楼 ②","floor":5,"num":"503","cx":-92.1,"cy":245.3,"id":"厚德楼 ②|5|503","label":"厚德楼 ② 5楼 503 教室","stub":"hd2"},{"b":5,"wing":"厚德楼 ②","floor":5,"num":"504","cx":-65.0,"cy":206.7,"id":"厚德楼 ②|5|504","label":"厚德楼 ② 5楼 504 教室","stub":"hd2"},{"b":5,"wing":"厚德楼 ②","floor":5,"num":"505","cx":-81.0,"cy":250.0,"id":"厚德楼 ②|5|505","label":"厚德楼 ② 5楼 505 教室","stub":"hd2"},{"b":5,"wing":"厚德楼 ②","floor":5,"num":"506","cx":-66.7,"cy":232.2,"id":"厚德楼 ②|5|506","label":"厚德楼 ② 5楼 506 教室","stub":"hd2"},{"b":5,"wing":"厚德楼 ②","floor":5,"num":"507","cx":-63.1,"cy":223.7,"id":"厚德楼 ②|5|507","label":"厚德楼 ② 5楼 507 教室","stub":"hd3"},{"b":5,"wing":"厚德楼 ②","floor":5,"num":"508","cx":-55.6,"cy":210.7,"id":"厚德楼 ②|5|508","label":"厚德楼 ② 5楼 508 教室","stub":"hd3"},{"b":5,"wing":"厚德楼 ②","floor":5,"num":"509","cx":-73.4,"cy":253.3,"id":"厚德楼 ②|5|509","label":"厚德楼 ② 5楼 509 教室","stub":"hd3"}];
+
+/* =========================================================
+   抢饭跑酷 · 珠海一中  ——  local single-file runner game
+   core: helpers / audio / sprites / world data / track / level
+   ========================================================= */
+'use strict';
+const $ = s => document.querySelector(s);
+const clamp = (v,a,b) => v<a?a:(v>b?b:v);
+const lerp = (a,b,t) => a+(b-a)*t;
+const TAU = Math.PI*2;
+
+function mulberry32(a){ return function(){ a|=0; a=a+0x6D2B79F5|0; let t=Math.imul(a^a>>>15,1|a); t=t+Math.imul(t^t>>>7,61|t)^t; return ((t^t>>>14)>>>0)/4294967296; }; }
+
+const _shadeC = new Map();
+function shade(hex,k){
+  const key=hex+k; let v=_shadeC.get(key); if(v) return v;
+  const n=parseInt(hex.slice(1),16); let r=(n>>16)&255,g=(n>>8)&255,b=n&255;
+  r=clamp(Math.round(r*k),0,255); g=clamp(Math.round(g*k),0,255); b=clamp(Math.round(b*k),0,255);
+  v='rgb('+r+','+g+','+b+')'; _shadeC.set(key,v); return v;
+}
+function mkCanvas(w,h){ const c=document.createElement('canvas'); c.width=w; c.height=h; return c; }
+function mkSpr(w,h,fn){ const c=mkCanvas(w,h); const g=c.getContext('2d'); fn(g,w,h); return c; }
+function rr(g,x,y,w,h,r){ r=Math.min(r,w/2,h/2); g.beginPath(); g.moveTo(x+r,y); g.arcTo(x+w,y,x+w,y+h,r); g.arcTo(x+w,y+h,x,y+h,r); g.arcTo(x,y+h,x,y,r); g.arcTo(x,y,x+w,y,r); g.closePath(); }
+function ell(g,x,y,rx,ry,rot){ g.beginPath(); g.ellipse(x,y,rx,ry,rot||0,0,TAU); }
+const FONT = '-apple-system,BlinkMacSystemFont,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif';
+
+/* ============================ 声音（WebAudio 合成） ============================ */
+const Snd = {
+  ctx:null, on:true, master:null, mg:null, sg:null, timer:null, step:0, nextT:0,
+  init(){
+    if(this.ctx) return;
+    const AC = window.AudioContext || window.webkitAudioContext; if(!AC) return;
+    this.ctx = new AC();
+    this.master = this.ctx.createGain(); this.master.gain.value = this.on?1:0; this.master.connect(this.ctx.destination);
+    this.mg = this.ctx.createGain(); this.mg.gain.value = 0.15; this.mg.connect(this.master);
+    this.sg = this.ctx.createGain(); this.sg.gain.value = 0.55; this.sg.connect(this.master);
+  },
+  resume(){ this.init(); if(this.ctx && this.ctx.state==='suspended') this.ctx.resume(); },
+  setOn(v){ this.on=v; if(this.master) this.master.gain.value = v?1:0; },
+  blip(o){
+    if(!this.ctx || !this.on) return;
+    const t=(o.when||0)+this.ctx.currentTime, dur=o.dur||0.1;
+    const osc=this.ctx.createOscillator(), g=this.ctx.createGain();
+    osc.type=o.type||'sine'; osc.frequency.setValueAtTime(o.f,t);
+    if(o.f2) osc.frequency.exponentialRampToValueAtTime(Math.max(20,o.f2), t+dur);
+    g.gain.setValueAtTime(0.0001,t); g.gain.linearRampToValueAtTime(o.vol||0.3, t+0.008);
+    g.gain.exponentialRampToValueAtTime(0.0006, t+dur+0.03);
+    osc.connect(g); g.connect(o.dest||this.sg); osc.start(t); osc.stop(t+dur+0.06);
+  },
+  noise(o){
+    if(!this.ctx || !this.on) return;
+    const t=(o.when||0)+this.ctx.currentTime, len=Math.max(0.05,o.dur||0.15);
+    const buf=this.ctx.createBuffer(1, Math.ceil(this.ctx.sampleRate*len), this.ctx.sampleRate);
+    const d=buf.getChannelData(0); for(let i=0;i<d.length;i++) d[i]=(Math.random()*2-1)*(1-i/d.length);
+    const src=this.ctx.createBufferSource(); src.buffer=buf;
+    const f=this.ctx.createBiquadFilter(); f.type=o.type||'bandpass'; f.frequency.setValueAtTime(o.f||1200,t);
+    if(o.f2) f.frequency.exponentialRampToValueAtTime(o.f2, t+len);
+    const g=this.ctx.createGain(); g.gain.value=o.vol||0.2;
+    src.connect(f); f.connect(g); g.connect(o.dest||this.sg); src.start(t);
+  },
+  click(){ this.blip({f:620,f2:780,dur:.07,type:'triangle',vol:.22}); },
+  coin(){ this.blip({f:1318,dur:.06,type:'sine',vol:.2}); this.blip({f:1976,dur:.11,type:'sine',vol:.16,when:.055}); },
+  big(){ [784,988,1175,1568].forEach((f,i)=>this.blip({f,dur:.14,type:'triangle',vol:.2,when:i*.055})); },
+  jump(){ this.blip({f:280,f2:620,dur:.16,type:'sawtooth',vol:.13}); },
+  slide(){ this.noise({f:1100,f2:320,dur:.24,vol:.17,type:'bandpass'}); },
+  lane(){ this.blip({f:460,f2:400,dur:.07,type:'triangle',vol:.13}); },
+  hit(){ this.blip({f:210,f2:70,dur:.3,type:'square',vol:.22}); this.noise({f:420,dur:.15,vol:.2,type:'lowpass'}); },
+  splash(){ this.noise({f:760,f2:250,dur:.3,vol:.21,type:'bandpass'}); this.blip({f:300,f2:170,dur:.16,type:'sine',vol:.14}); },
+  power(){ [523,659,784,1047].forEach((f,i)=>this.blip({f,dur:.12,type:'triangle',vol:.2,when:i*.06})); },
+  tick(){ this.blip({f:880,dur:.09,type:'triangle',vol:.22}); },
+  go(){ this.blip({f:1046,dur:.3,type:'triangle',vol:.24}); this.blip({f:1568,dur:.35,type:'sine',vol:.15,when:.06}); },
+  finish(){ [523,659,784,1047,1319].forEach((f,i)=>this.blip({f,dur:i==4?.55:.16,type:'triangle',vol:.22,when:i*.11})); this.blip({f:131,dur:.7,type:'triangle',vol:.18}); this.blip({f:196,dur:.7,type:'triangle',vol:.14,when:.11}); },
+  fail(){ [392,330,262,196].forEach((f,i)=>this.blip({f,dur:.28,type:'sawtooth',vol:.13,when:i*.16})); },
+  startMusic(){ if(!this.ctx) return; this.stopMusic(); this.step=0; this.nextT=this.ctx.currentTime+0.1; this.timer=setInterval(()=>this.pump(),70); },
+  stopMusic(){ if(this.timer){ clearInterval(this.timer); this.timer=null; } },
+  pump(){ if(!this.ctx) return; while(this.nextT < this.ctx.currentTime+0.34){ this.beat(this.step, this.nextT-this.ctx.currentTime); this.step=(this.step+1)%32; this.nextT+=0.2273; } },
+  beat(i,w){
+    const mel=[659,784,880,784, 659,587,659,0, 784,880,1047,880, 784,659,587,0, 659,784,880,1047, 1175,1047,880,784, 880,784,659,587, 659,784,880,0];
+    const bass=[130.81,130.81,174.61,174.61,196,196,130.81,130.81,130.81,130.81,174.61,174.61,196,196,196,196];
+    const m=mel[i]; if(m) this.blip({f:m,dur:.15,type:'square',vol:.055,when:w,dest:this.mg});
+    if(i%2===0) this.blip({f:bass[Math.floor(i/2)%16],dur:.2,type:'triangle',vol:.15,when:w,dest:this.mg});
+    if(i%4===2) this.noise({f:6500,dur:.04,vol:.045,when:w,dest:this.mg,type:'highpass'});
+  }
+};
+
+/* ============================ 贴图（全部程序化绘制） ============================ */
+const SPR = {};
+
+function makeSprites(){
+  /* ---- 树 ---- */
+  SPR.round = [0,1,2].map(v => mkSpr(170,240,g=>{
+    g.fillStyle='#6b5540'; rr(g,76,150,18,90,7); g.fill();
+    const gs=['#3f7d3a','#4a8a3d','#417f46'][v];
+    g.fillStyle='#346b33'; ell(g,85,104,62,58); g.fill();
+    g.fillStyle=gs; ell(g,72,92,44,42); g.fill(); ell(g,110,98,38,36); g.fill();
+    g.fillStyle='#66a24e'; ell(g,64,78,22,20); g.fill();
+    g.fillStyle='rgba(150,200,110,.55)'; ell(g,56,70,10,9); g.fill();
+    g.fillStyle='rgba(0,0,0,.13)'; ell(g,85,210,42,9); g.fill();
+  }));
+  SPR.palm = [0,1].map(v => mkSpr(190,290,g=>{
+    g.lineCap='round';
+    g.strokeStyle='#8a6f4e'; g.lineWidth=14; g.beginPath(); g.moveTo(98+(v?5:0),282); g.quadraticCurveTo(88,196,96,126); g.stroke();
+    g.strokeStyle='#76573a'; g.lineWidth=4; for(let i=0;i<6;i++){ const y=264-i*24; g.beginPath(); g.moveTo(91,y); g.lineTo(107,y-4); g.stroke(); }
+    const cx=96, cy=124;
+    for(let i=0;i<7;i++){
+      const a=-Math.PI/2+(i-3)*0.52, len=80+(i%2)*10;
+      g.strokeStyle=i%2?'#3c8a47':'#2f7a3d'; g.lineWidth=11;
+      g.beginPath(); g.moveTo(cx,cy); g.quadraticCurveTo(cx+Math.cos(a)*len*.6, cy+Math.sin(a)*len*.6-18, cx+Math.cos(a)*len, cy+Math.sin(a)*len+26); g.stroke();
+    }
+    g.fillStyle='#5a4330'; ell(g,cx,cy+8,10,10); g.fill();
+    g.fillStyle='rgba(0,0,0,.13)'; ell(g,98,282,34,8); g.fill();
+  }));
+  SPR.bush = [0,1].map(v => mkSpr(150,100,g=>{
+    g.fillStyle='#3f7a35'; ell(g,75,64,64,33); g.fill();
+    g.fillStyle=v?'#5c9a3c':'#6aa546'; ell(g,52,56,34,26); g.fill(); ell(g,100,58,32,24); g.fill();
+    g.fillStyle='rgba(160,205,110,.5)'; ell(g,46,48,12,9); g.fill();
+  }));
+
+  /* ---- 鸭子（障碍） ---- */
+  SPR.duck = mkSpr(240,210,g=>{
+    g.fillStyle='rgba(0,0,0,.16)'; ell(g,120,190,86,15); g.fill();
+    g.fillStyle='#f6c625'; g.beginPath(); g.moveTo(52,128); g.quadraticCurveTo(14,98,30,140); g.quadraticCurveTo(38,160,70,158); g.closePath(); g.fill();
+    g.beginPath(); g.ellipse(124,144,84,50,0,0,TAU); g.fill();
+    g.fillStyle='#e4ad12'; ell(g,102,148,34,24,-.2); g.fill();
+    g.fillStyle='#f6c625'; ell(g,126,78,48,46); g.fill();
+    g.fillStyle='#ee8a1c'; ell(g,124,100,27,11); g.fill(); ell(g,100,96,13,9); g.fill();
+    g.fillStyle='#2b241a'; ell(g,142,66,7.5,7.5); g.fill(); g.fillStyle='#fff'; ell(g,144.5,63.5,2.8,2.8); g.fill();
+    g.fillStyle='rgba(240,120,90,.45)'; ell(g,160,90,10,6); g.fill();
+    g.strokeStyle='rgba(150,105,10,.32)'; g.lineWidth=3; ell(g,124,144,84,50); g.stroke(); ell(g,126,78,48,46); g.stroke();
+  });
+
+  /* ---- 小猫（障碍） ---- */
+  SPR.cat = mkSpr(240,210,g=>{
+    g.fillStyle='rgba(0,0,0,.16)'; ell(g,122,192,80,14); g.fill();
+    // tail
+    g.strokeStyle='#e09a4e'; g.lineWidth=13; g.lineCap='round';
+    g.beginPath(); g.moveTo(178,176); g.quadraticCurveTo(222,176,216,132); g.quadraticCurveTo(212,112,198,118); g.stroke();
+    // body
+    g.fillStyle='#e09a4e'; ell(g,120,152,58,44); g.fill();
+    g.fillStyle='#fff3e0'; ell(g,120,160,30,30); g.fill();
+    // head
+    g.fillStyle='#e09a4e'; ell(g,120,86,46,42); g.fill();
+    // ears
+    g.beginPath(); g.moveTo(82,62); g.lineTo(76,22); g.lineTo(106,44); g.closePath(); g.fill();
+    g.beginPath(); g.moveTo(158,62); g.lineTo(164,22); g.lineTo(134,44); g.closePath(); g.fill();
+    g.fillStyle='#f2b2a0'; g.beginPath(); g.moveTo(86,54); g.lineTo(83,34); g.lineTo(98,46); g.closePath(); g.fill();
+    g.beginPath(); g.moveTo(154,54); g.lineTo(157,34); g.lineTo(142,46); g.closePath(); g.fill();
+    // face
+    g.fillStyle='#2b241a'; ell(g,103,84,7,9); g.fill(); ell(g,137,84,7,9); g.fill();
+    g.fillStyle='#fff'; ell(g,105,81,2.5,2.8); g.fill(); ell(g,139,81,2.5,2.8); g.fill();
+    g.fillStyle='#e2686a'; g.beginPath(); g.moveTo(120,96); g.lineTo(113,102); g.lineTo(127,102); g.closePath(); g.fill();
+    g.strokeStyle='#7a5a3a'; g.lineWidth=2.4; g.lineCap='round';
+    g.beginPath(); g.moveTo(120,103); g.quadraticCurveTo(112,112,104,108); g.stroke();
+    g.beginPath(); g.moveTo(120,103); g.quadraticCurveTo(128,112,136,108); g.stroke();
+    g.beginPath(); g.moveTo(66,88); g.lineTo(38,82); g.stroke(); g.beginPath(); g.moveTo(66,96); g.lineTo(40,102); g.stroke();
+    g.beginPath(); g.moveTo(174,88); g.lineTo(202,82); g.stroke(); g.beginPath(); g.moveTo(174,96); g.lineTo(200,102); g.stroke();
+    // paws
+    g.fillStyle='#fff3e0'; ell(g,96,194,17,9); g.fill(); ell(g,144,194,17,9); g.fill();
+    // stripes
+    g.strokeStyle='#c97f38'; g.lineWidth=4.5; g.beginPath(); g.moveTo(120,48); g.lineTo(120,62); g.stroke();
+    g.beginPath(); g.moveTo(104,50); g.lineTo(108,62); g.stroke(); g.beginPath(); g.moveTo(136,50); g.lineTo(132,62); g.stroke();
+  });
+
+  /* ---- 一摞书（障碍，像路障一样挡路） ---- */
+  SPR.books = mkSpr(230,215,g=>{
+    g.fillStyle='rgba(0,0,0,.16)'; ell(g,115,198,92,14); g.fill();
+    const cols=['#d9433a','#2f7cd6','#f08a1c','#27a35a','#6b4fa3'];
+    let y=176;
+    for(let i=0;i<5;i++){
+      const w=150-i*10 + (i%2)*12, x=115-w/2 + (i%2?7:-5);
+      g.fillStyle=cols[i]; rr(g,x,y-26,w,30,5); g.fill();
+      g.fillStyle='#fffdf4'; rr(g,x+w-18,y-24,14,26,4); g.fill();      // 书页
+      g.fillStyle='rgba(255,255,255,.85)'; rr(g,x+12,y-17,w-52,8,3); g.fill();
+      g.fillStyle='rgba(0,0,0,.14)'; rr(g,x,y+1,w,4,2); g.fill();
+      y-=29;
+    }
+    // 顶上那本面朝外
+    g.fillStyle='#27a35a'; rr(g,58,y-40,118,48,7); g.fill();
+    g.fillStyle='#fffdf4'; rr(g,66,y-30,102,30,4); g.fill();
+    g.fillStyle='#27a35a'; g.font='900 26px '+FONT; g.textAlign='center'; g.textBaseline='middle'; g.fillText('必刷题', 117, y-14);
+  });
+
+  /* ---- 雪糕筒（障碍） ---- */
+  SPR.cone = mkSpr(180,210,g=>{
+    g.fillStyle='rgba(0,0,0,.15)'; ell(g,90,192,72,12); g.fill();
+    g.fillStyle='#c4581f'; rr(g,22,178,136,22,7); g.fill();
+    g.fillStyle='#f08a1c'; g.beginPath(); g.moveTo(90,18); g.quadraticCurveTo(98,18,101,30); g.lineTo(132,180); g.lineTo(48,180); g.lineTo(79,30); g.quadraticCurveTo(82,18,90,18); g.closePath(); g.fill();
+    g.fillStyle='#fff6e6'; g.beginPath(); g.moveTo(67,104); g.lineTo(113,104); g.lineTo(121,138); g.lineTo(59,138); g.closePath(); g.fill();
+    g.fillStyle='rgba(255,255,255,.35)'; g.beginPath(); g.moveTo(84,30); g.lineTo(92,30); g.lineTo(76,176); g.lineTo(64,176); g.closePath(); g.fill();
+  });
+
+  /* ---- 横幅（必须滑铲钻过去） ---- */
+  const bannerTxt=[['干饭人 干饭魂','#c25031'],['干饭第一名','#2f6fb3'],['冲向饭堂！','#2f8f57']];
+  SPR.bar = bannerTxt.map(([txt,col]) => mkSpr(680,300,g=>{
+    g.fillStyle='#7a5c3e'; rr(g,20,44,12,256,5); g.fill(); rr(g,648,44,12,256,5); g.fill();
+    g.fillStyle='#5d4630'; rr(g,14,286,24,14,4); g.fill(); rr(g,642,286,24,14,4); g.fill();
+    // banner cloth with gentle wave
+    g.fillStyle=col; g.beginPath();
+    g.moveTo(44,64); g.quadraticCurveTo(340,92,636,58); g.lineTo(636,170); g.quadraticCurveTo(340,196,44,164); g.closePath(); g.fill();
+    g.strokeStyle='rgba(255,246,225,.85)'; g.lineWidth=5; g.beginPath();
+    g.moveTo(56,76); g.quadraticCurveTo(340,102,624,70); g.stroke();
+    g.beginPath(); g.moveTo(56,152); g.quadraticCurveTo(340,180,624,158); g.stroke();
+    g.fillStyle='#fff8e8'; g.font='900 54px '+FONT; g.textAlign='center'; g.textBaseline='middle'; g.fillText(txt, 340, 124);
+    g.fillStyle='rgba(0,0,0,.10)'; g.beginPath(); g.moveTo(330,80); g.quadraticCurveTo(310,120,330,180); g.lineTo(360,182); g.quadraticCurveTo(340,120,360,82); g.closePath(); g.fill();
+    // tassels
+    g.fillStyle='#e6b052'; for(let i=0;i<9;i++){ const x=90+i*62; g.beginPath(); g.moveTo(x-9,183+Math.sin(i)*3); g.lineTo(x+9,183); g.lineTo(x,206); g.closePath(); g.fill(); }
+  }));
+
+  /* ---- 《必刷题》封面（收集物） ---- */
+  const bookCols=[['#1f9d55','必修一'],['#2f6fd0','必修二'],['#ef8a1e','选择性必修'],['#d9433a','高考总复习']];
+  SPR.book = bookCols.map(([bg,tag]) => mkSpr(200,230,g=>{
+    g.fillStyle='#fffdf6'; rr(g,22,22,170,198,10); g.fill();          // pages
+    g.fillStyle=bg; rr(g,8,10,176,200,10); g.fill();                  // cover
+    g.fillStyle=shade(bg,0.78); rr(g,8,10,28,200,10); g.fill();
+    g.fillStyle='rgba(255,255,255,.2)'; g.fillRect(36,12,4,196);
+    g.fillStyle=bg; g.fillRect(36,12,12,196);
+    g.fillStyle='rgba(255,255,255,.14)'; g.beginPath(); g.moveTo(120,10); g.lineTo(184,10); g.lineTo(184,110); g.closePath(); g.fill();
+    g.fillStyle='rgba(255,255,255,.95)'; g.font='700 19px '+FONT; g.textAlign='center'; g.textBaseline='middle'; g.fillText('高中必刷题', 112, 46);
+    g.font='900 47px '+FONT; g.fillStyle='#fff'; g.fillText('必刷题', 110, 96);
+    g.fillStyle='#ffe066'; rr(g,52,122,116,9,4); g.fill();
+    g.font='800 25px '+FONT; g.fillStyle='#fff'; g.fillText('数学', 96, 160);
+    g.font='700 16px '+FONT; g.fillStyle='rgba(255,255,255,.92)'; g.fillText(tag, 112, 188);
+    g.fillStyle='rgba(255,255,255,.5)'; g.font='800 13px '+FONT; g.fillText('RJ', 164, 30);
+  }));
+
+  /* ---- 《五三》（稀有加分书） ---- */
+  SPR.b53 = mkSpr(210,240,g=>{
+    g.fillStyle='#fffdf6'; rr(g,24,24,178,206,10); g.fill();
+    g.fillStyle='#f7b21c'; rr(g,8,10,184,208,10); g.fill();
+    g.fillStyle='#c8362c'; rr(g,8,10,184,58,10); g.fill(); g.fillRect(8,50,184,18);
+    g.fillStyle='#fff8e8'; g.font='800 21px '+FONT; g.textAlign='center'; g.textBaseline='middle'; g.fillText('五年高考', 104, 38);
+    g.font='900 78px '+FONT; g.fillStyle='#c8362c'; g.fillText('5·3', 104, 124);
+    g.fillStyle='#7a2c14'; g.font='800 25px '+FONT; g.fillText('三年模拟', 104, 180);
+    g.font='700 15px '+FONT; g.fillStyle='rgba(122,44,20,.8)'; g.fillText('数学 · 高考总复习', 104, 206);
+    g.fillStyle='rgba(255,255,255,.35)'; rr(g,150,70,26,26,6); g.fill();
+  });
+
+  /* ---- 道具气泡：磁铁 / 提神饮料 / 护盾饭卡 ---- */
+  function bubble(col, inner){
+    return mkSpr(210,210,g=>{
+      g.fillStyle='rgba(255,255,255,.22)'; ell(g,105,105,98,98); g.fill();
+      g.strokeStyle=col; g.lineWidth=9; g.beginPath(); g.arc(105,105,92,0,TAU); g.stroke();
+      g.strokeStyle='rgba(255,255,255,.9)'; g.lineWidth=4; g.beginPath(); g.arc(105,105,84,Math.PI*1.05,Math.PI*1.55); g.stroke();
+      inner(g);
+    });
+  }
+  SPR.pow = {};
+  SPR.pow.magnet = bubble('#e0453c', g=>{
+    g.strokeStyle='#e0453c'; g.lineWidth=30; g.lineCap='butt';
+    g.beginPath(); g.arc(105,96,42,0,Math.PI); g.stroke();
+    g.fillStyle='#e0453c'; g.fillRect(48,96,30,0); // noop
+    g.fillStyle='#e0453c'; g.fillRect(48,58,30,46); g.fillRect(132,58,30,46);
+    g.fillStyle='#dfe5ea'; g.fillRect(48,46,30,26); g.fillRect(132,46,30,26);
+    g.fillStyle='rgba(255,255,255,.35)'; g.fillRect(54,50,8,20); g.fillRect(138,50,8,20);
+  });
+  SPR.pow.boost = bubble('#2f6fd0', g=>{
+    g.fillStyle='#2f6fd0'; rr(g,72,52,66,118,14); g.fill();
+    g.fillStyle='#cfd6dc'; rr(g,78,42,54,16,7); g.fill();
+    g.fillStyle='#fff6e0'; rr(g,72,92,66,32,0); g.fill();
+    g.fillStyle='#f7b21c'; g.beginPath(); g.moveTo(112,66); g.lineTo(88,112); g.lineTo(104,112); g.lineTo(94,152); g.lineTo(124,102); g.lineTo(106,102); g.closePath(); g.fill();
+    g.fillStyle='rgba(255,255,255,.35)'; rr(g,79,58,9,104,4); g.fill();
+  });
+  SPR.pow.shield = bubble('#3d7dc4', g=>{
+    g.fillStyle='#3d7dc4'; g.beginPath(); g.moveTo(105,44); g.quadraticCurveTo(140,58,158,60); g.lineTo(158,112); g.quadraticCurveTo(154,150,105,170); g.quadraticCurveTo(56,150,52,112); g.lineTo(52,60); g.quadraticCurveTo(70,58,105,44); g.closePath(); g.fill();
+    g.strokeStyle='#fff8e8'; g.lineWidth=8; g.lineJoin='round'; g.beginPath(); g.moveTo(80,106); g.lineTo(100,126); g.lineTo(134,84); g.stroke();
+    g.fillStyle='rgba(255,255,255,.28)'; g.beginPath(); g.moveTo(105,50); g.quadraticCurveTo(130,60,144,62); g.lineTo(144,70); g.quadraticCurveTo(125,66,105,58); g.closePath(); g.fill();
+  });
+
+  /* ---- 钟楼 · 天文台 / 胜券在握雕塑 / 创美泉 ---- */
+  SPR.tower = mkSpr(110,460,g=>{
+    // shaft
+    g.fillStyle='#e6d8b8'; g.beginPath(); g.moveTo(34,120); g.lineTo(76,120); g.lineTo(84,440); g.lineTo(26,440); g.closePath(); g.fill();
+    g.fillStyle='rgba(120,96,60,.22)'; g.beginPath(); g.moveTo(62,120); g.lineTo(76,120); g.lineTo(84,440); g.lineTo(68,440); g.closePath(); g.fill();
+    g.fillStyle='#f4eddc'; for(const y of [168,232,300,368]) g.fillRect(30+ (y-120)*0.0, y, 50, 7);
+    g.fillStyle='#3c4a52';
+    for(const y of [200,270,338]){ g.beginPath(); g.moveTo(50,y+26); g.lineTo(50,y+8); g.quadraticCurveTo(55,y,60,y+8); g.lineTo(60,y+26); g.closePath(); g.fill(); }
+    // clock stage
+    g.fillStyle='#efe2c4'; rr(g,28,64,54,60,6); g.fill();
+    g.fillStyle='#f8f4e8'; g.beginPath(); g.arc(55,96,22,0,TAU); g.fill();
+    g.strokeStyle='#8f6b3e'; g.lineWidth=4; g.beginPath(); g.arc(55,96,22,0,TAU); g.stroke();
+    g.strokeStyle='#2b241a'; g.lineWidth=3; g.beginPath(); g.moveTo(55,96); g.lineTo(55,82); g.stroke(); g.beginPath(); g.moveTo(55,96); g.lineTo(66,100); g.stroke();
+    // belfry + dome
+    g.fillStyle='#d9c8a4'; rr(g,34,44,42,24,4); g.fill();
+    g.fillStyle='#958b78'; g.beginPath(); g.arc(55,46,24,Math.PI,0); g.closePath(); g.fill();
+    g.fillStyle='#7c7362'; g.beginPath(); g.arc(55,46,24,Math.PI*1.55,Math.PI*1.95); g.lineTo(55,46); g.closePath(); g.fill();
+    g.strokeStyle='#6b6253'; g.lineWidth=3; g.beginPath(); g.moveTo(55,42); g.lineTo(55,18); g.stroke();
+    g.fillStyle='#e6b052'; g.beginPath(); g.arc(55,16,4,0,TAU); g.fill();
+    g.fillStyle='#a89c85'; rr(g,20,440,70,20,5); g.fill();
+  });
+
+  SPR.statue = mkSpr(200,300,g=>{
+    g.fillStyle='rgba(0,0,0,.14)'; ell(g,100,288,78,12); g.fill();
+    g.fillStyle='#9a938a'; rr(g,42,250,116,40,7); g.fill();
+    g.fillStyle='#b3aca1'; rr(g,32,276,136,20,6); g.fill();
+    g.fillStyle='#47635b';
+    rr(g,70,140,60,118,26); g.fill();
+    for(let i=0;i<4;i++){ ell(g,80+i*14,134,12,16); g.fill(); }
+    ell(g,144,182,16,30,-0.5); g.fill();      // 拇指
+    g.fillStyle='#638274';
+    rr(g,76,146,12,104,6); g.fill(); ell(g,86,130,5,9); g.fill(); ell(g,100,127,5,9); g.fill();
+    g.fillStyle='rgba(255,255,255,.14)'; rr(g,80,152,8,88,4); g.fill();
+  });
+
+  SPR.fountain = mkSpr(240,220,g=>{
+    g.fillStyle='rgba(0,0,0,.12)'; ell(g,120,200,106,16); g.fill();
+    g.fillStyle='#cfc6b4'; ell(g,120,188,102,26); g.fill();
+    g.fillStyle='#5fa9c4'; ell(g,120,184,86,18); g.fill();
+    g.fillStyle='rgba(255,255,255,.35)'; ell(g,96,180,26,6,-.1); g.fill();
+    g.fillStyle='#cfc6b4'; rr(g,110,116,20,64,6); g.fill();
+    g.fillStyle='#dcd4c2'; ell(g,120,116,42,12); g.fill();
+    g.strokeStyle='#bfe6f2'; g.lineWidth=4; g.lineCap='round';
+    for(const s of [-1,1]){ g.beginPath(); g.moveTo(120,112); g.quadraticCurveTo(120+s*34,78,120+s*58,120); g.stroke(); g.beginPath(); g.moveTo(120,112); g.quadraticCurveTo(120+s*14,70,120+s*24,118); g.stroke(); }
+    g.fillStyle='rgba(210,238,248,.85)'; ell(g,120,104,7,12); g.fill();
+  });
+
+  window.__SPR_READY=true;
+}
+
+function makeGateSprite(txt){
+  return mkSpr(760,320,g=>{
+    g.fillStyle='#8f3822'; rr(g,34,96,44,224,6); g.fill(); rr(g,682,96,44,224,6); g.fill();
+    g.fillStyle='#e8dfc8'; rr(g,26,88,60,20,6); g.fill(); rr(g,674,88,60,20,6); g.fill();
+    g.fillStyle='#c25031'; rr(g,58,14,644,116,18); g.fill();
+    g.strokeStyle='#f4eddc'; g.lineWidth=6; rr(g,70,26,620,92,12); g.stroke();
+    g.fillStyle='#fff8ea'; g.font='900 60px '+FONT; g.textAlign='center'; g.textBaseline='middle'; g.fillText(txt, 380, 74);
+    g.fillStyle='#e6b052'; for(let i=0;i<11;i++){ const x=92+i*58; g.beginPath(); g.moveTo(x-10,132); g.lineTo(x+10,132); g.lineTo(x,158); g.closePath(); g.fill(); }
+    g.fillStyle='rgba(255,255,255,.14)'; rr(g,74,30,220,14,7); g.fill();
+  });
+}
+
+/* ============================ 静态世界（盒体、树、装饰） ============================ */
+const DECAL_ONLY = [], BOXES = [];
+let TREES = [];
+
+function prepBox(b){
+  const pts=b.pts, n=pts.length; let area=0;
+  for(let i=0;i<n;i++){ const a=pts[i], c=pts[(i+1)%n]; area += a[0]*c[1]-c[0]*a[1]; }
+  const sgn = area>0?1:-1;
+  const edges=[]; let cx=0, cy=0, minx=1e9,maxx=-1e9,miny=1e9,maxy=-1e9;
+  for(let i=0;i<n;i++){
+    const a=pts[i], c=pts[(i+1)%n]; const dx=c[0]-a[0], dy=c[1]-a[1]; const l=Math.hypot(dx,dy)||1;
+    edges.push({a,c, len:l, nx:dy/l*sgn, ny:-dx/l*sgn});
+    cx+=a[0]; cy+=a[1];
+    minx=Math.min(minx,a[0]); maxx=Math.max(maxx,a[0]); miny=Math.min(miny,a[1]); maxy=Math.max(maxy,a[1]);
+  }
+  b.edges=edges; b.cx=cx/n; b.cy=cy/n; b.minx=minx; b.maxx=maxx; b.miny=miny; b.maxy=maxy;
+  b.rad=Math.hypot(maxx-minx, maxy-miny)/2;
+  return b;
+}
+
+function prepWorld(){
+  for(const b of BUILDINGS) BOXES.push(prepBox({name:b.name, pts:b.pts, h:b.h, w:b.w, r:b.r, k:b.k}));
+  for(const d of DECALS){
+    if(d.t==='hedge'){ BOXES.push(prepBox({name:'', pts:d.pts, h:0.85, w:'#4f7d1f', r:'#6a9c2e', k:'hedge'})); }
+    else DECAL_ONLY.push(d);
+  }
+  TREES = buildTrees();
+}
+
+function insidePoly(x,y,pts){
+  let ins=false;
+  for(let i=0,j=pts.length-1;i<pts.length;j=i++){
+    const xi=pts[i][0], yi=pts[i][1], xj=pts[j][0], yj=pts[j][1];
+    if(((yi>y)!==(yj>y)) && (x < (xj-xi)*(y-yi)/(yj-yi)+xi)) ins=!ins;
+  }
+  return ins;
+}
+function distSeg(px,py,ax,ay,bx,by){
+  const vx=bx-ax, vy=by-ay, l2=vx*vx+vy*vy||1;
+  const t=clamp(((px-ax)*vx+(py-ay)*vy)/l2, 0, 1);
+  return Math.hypot(px-(ax+vx*t), py-(ay+vy*t));
+}
+
+function buildTrees(){
+  const rng = mulberry32(20261226);
+  const trees=[];
+  const segs=[];
+  for(const b of BOXES){ for(const e of b.edges) segs.push([e.a[0],e.a[1],e.c[0],e.c[1], 3.4]); }
+  for(const p of PATHS){ for(let i=0;i<p.pts.length-1;i++) segs.push([p.pts[i][0],p.pts[i][1],p.pts[i+1][0],p.pts[i+1][1], p.w/2+1.8]); }
+  for(const e of EDGES){ const a=NODES[e[0]], b=NODES[e[1]]; if(a&&b) segs.push([a[0],a[1],b[0],b[1], 4.2]); }
+  for(const e of EDGES){ const a=NODES[e[0]], b=NODES[e[1]]; if(a&&b){ // 节点附近也留空
+      for(let k=0;k<=1;k+=0.5) segs.push([a[0]+(b[0]-a[0])*k, a[1]+(b[1]-a[1])*k, a[0]+(b[0]-a[0])*k+0.01, a[1]+(b[1]-a[1])*k, 4.2]); } }
+  const blockedDecals = DECAL_ONLY.filter(d=>['stadium','court','water','plaza'].includes(d.t));
+  function ok(x,y){
+    if(x<-186||x>98||y<-294||y>304) return false;
+    for(const b of BOXES){ if(x>b.minx-2&&x<b.maxx+2&&y>b.miny-2&&y<b.maxy+2&&insidePoly(x,y,b.pts)) return false; }
+    for(const d of blockedDecals){ if(insidePoly(x,y,d.pts)) return false; }
+    for(const s of segs){ if(distSeg(x,y,s[0],s[1],s[2],s[3])<s[4]) return false; }
+    for(const t of trees){ if(Math.hypot(t.x-x,t.y-y)<4.6) return false; }
+    for(const l of LMARKS){ if(l.z<6 && Math.hypot(l.x-x,l.y-y)<6.5) return false; }
+    return true;
+  }
+  let tries=0;
+  while(trees.length<148 && tries<7000){
+    tries++;
+    const x=-184+rng()*280, y=-292+rng()*594;
+    if(!ok(x,y)) continue;
+    const r=rng();
+    const k = r<0.17?'bush' : (r<0.30?'palm':'round');
+    trees.push({x, y, k, sc: k==='bush'? 0.78+rng()*0.5 : (k==='palm'? 0.84+rng()*0.28 : 0.8+rng()*0.45), v: Math.floor(rng()*2)});
+  }
+  // 双塔棕榈道：中轴两侧的棕榈
+  for(let y=-258; y<=-188; y+=13.5){
+    for(const x of [-86.8,-100.2]){
+      if(!trees.some(t=>Math.hypot(t.x-x,t.y-y)<4.2)) trees.push({x:x+(rng()-.5)*1.0, y:y+(rng()-.5)*2, k:'palm', sc:0.9+rng()*0.2, v:Math.floor(rng()*2)});
+    }
+  }
+  // 胜券广场草坪里的棕榈
+  for(const [x,y] of [[-107.2,-156],[-107.2,-164],[-81.5,-156],[-81.5,-164]]) trees.push({x,y,k:'palm',sc:0.72,v:1});
+  // 创美园灌木
+  const garden = DECAL_ONLY.find(d=>d.t==='garden');
+  if(garden){
+    let n=0,t=0;
+    while(n<10 && t<500){
+      t++;
+      const x=-128+rng()*58, y=-14+rng()*42;
+      if(!insidePoly(x,y,garden.pts)) continue;
+      if(trees.some(o=>Math.hypot(o.x-x,o.y-y)<4.2)) continue;
+      let bad=false; for(const s of segs){ if(distSeg(x,y,s[0],s[1],s[2],s[3])<s[4]){ bad=true; break; } }
+      if(bad) continue;
+      trees.push({x,y,k:'bush',sc:0.9+rng()*0.45,v:Math.floor(rng()*2)}); n++;
+    }
+  }
+  return trees;
+}
+
+/* ============================ 路线：节点图 → 平滑赛道 ============================ */
+const LANE_W = 2.3;            // 车道间距（米）
+const TRACK_HW = 3.9;          // 赛道半宽
+const LEAD_IN = 16;            // 起跑前的引道，让相机有位置
+const FINISH = {
+  '一': { c_s:[-49.4,56.5], c_n:[-17,65.2] },
+  '二': { d_s:[-44,124.6], cw4:[-61.6,150], d_n:[-44,180.4] }
+};
+/* 起跑引道：每个出发点背后那 16 米放在哪里（避开教学楼/饭堂的墙） */
+const LEAD0 = {
+  l3e:[-101,-80], l2e:[-101,-86], l1e:[-101,-118], l1w:[-153,-118],
+  s3w:[-80,-82], s2w:[-80,-120], s1w:[-78,-120], s1s:[-66,-157],
+  g3w:[-79,-170], g2w:[-78,-203], g2e:[-27,-205],
+  dtw1:[-1,-95], dtw2:[-1,-110], dtn1:[20,-50], dtn2:[64,-50],
+  hd1:[-140,150], hd4:[-92,196], hd2:[-50,196], hd3:[-90,280]
+};
+
+function roundCorners(pts, r){
+  if(pts.length<3) return pts.slice();
+  const out=[pts[0]];
+  for(let i=1;i<pts.length-1;i++){
+    const a=pts[i-1], b=pts[i], c=pts[i+1];
+    const v1x=a[0]-b[0], v1y=a[1]-b[1], v2x=c[0]-b[0], v2y=c[1]-b[1];
+    const l1=Math.hypot(v1x,v1y), l2=Math.hypot(v2x,v2y);
+    if(l1<1e-3||l2<1e-3){ out.push(b); continue; }
+    const u1x=v1x/l1,u1y=v1y/l1,u2x=v2x/l2,u2y=v2y/l2;
+    const cos=clamp(u1x*u2x+u1y*u2y,-1,1);
+    if(cos>0.985){ out.push(b); continue; }
+    let rr0 = Math.min(r, l1*0.45, l2*0.45) * clamp((1+cos)*1.25, 0.34, 1);
+    const A=[b[0]+u1x*rr0, b[1]+u1y*rr0], C=[b[0]+u2x*rr0, b[1]+u2y*rr0];
+    out.push(A);
+    const steps=Math.max(3, Math.round(Math.acos(cos)/0.3));
+    for(let s=1;s<steps;s++){
+      const t=s/steps, it=1-t;
+      out.push([it*it*A[0]+2*it*t*b[0]+t*t*C[0], it*it*A[1]+2*it*t*b[1]+t*t*C[1]]);
+    }
+    out.push(C);
+  }
+  out.push(pts[pts.length-1]);
+  return out;
+}
+
+function resample(poly, ds){
+  const n0=poly.length; const cum=[0];
+  for(let i=1;i<n0;i++) cum.push(cum[i-1]+Math.hypot(poly[i][0]-poly[i-1][0], poly[i][1]-poly[i-1][1]));
+  const L=cum[n0-1]; const n=Math.max(2, Math.floor(L/ds)+1);
+  const out=[]; let idx=0;
+  for(let k=0;k<n;k++){
+    const s=k*ds;
+    while(idx<n0-2 && cum[idx+1]<s) idx++;
+    const seg=(cum[idx+1]-cum[idx])||1; const t=clamp((s-cum[idx])/seg,0,1);
+    out.push([poly[idx][0]+(poly[idx+1][0]-poly[idx][0])*t, poly[idx][1]+(poly[idx+1][1]-poly[idx][1])*t]);
+  }
+  return out;
+}
+
+function buildTrack(room, dest, dfloor){
+  const key = STUBKEY[room.stub] + dest + '|' + dfloor;
+  const np = ROUTES[key];
+  const door = np[np.length-2];
+  const stubId = np[0];
+  const coords = np.slice(0,-1).map(id=>[NODES[id][0], NODES[id][1]]);
+  const fin = FINISH[dest][door]; coords.push([fin[0],fin[1]]);
+  let poly = roundCorners(coords, 4.0);
+  // 起跑引道：从出发点的开放式背后 16 米跑进来
+  let full;
+  const L0 = LEAD0[stubId];
+  if(L0){
+    const q0=poly[0];
+    const ld=Math.hypot(q0[0]-L0[0], q0[1]-L0[1])||1;
+    const sx=L0[0], sy=L0[1];
+    full=[[sx,sy]].concat(poly);
+  } else {
+    const p0=poly[0];
+    let acc=0, pk=poly[poly.length-1];
+    for(let i=1;i<poly.length;i++){ acc+=Math.hypot(poly[i][0]-poly[i-1][0], poly[i][1]-poly[i-1][1]); if(acc>=10){ pk=poly[i]; break; } }
+    let dx=p0[0]-pk[0], dy=p0[1]-pk[1]; const dl=Math.hypot(dx,dy)||1; dx/=dl; dy/=dl;
+    full=[[p0[0]+dx*LEAD_IN, p0[1]+dy*LEAD_IN]].concat(poly);
+  }
+  const pts=resample(full, 1.0);
+  const n=pts.length, total=(n-1)*1.0;
+  // startS = 真正出发（原路线起点）在均匀采样上的里程
+  let startS=LEAD_IN;
+  if(L0){
+    const q0=poly[0]; let acc=0;
+    for(let i=1;i<poly.length;i++){ acc+=Math.hypot(poly[i][0]-poly[i-1][0], poly[i][1]-poly[i-1][1]); break; }
+    // 注：lead 只有一段，直接量 L0 -> poly[0] 的距离
+    startS=Math.hypot(q0[0]-L0[0], q0[1]-L0[1]);
+  }
+  const tr={ pts, n, total, startS, finishS:total-0.2, dest, dfloor, room, key, len:total-startS };
+  tr.tx=new Float32Array(n); tr.ty=new Float32Array(n);
+  for(let i=0;i<n;i++){
+    const a=pts[Math.max(0,i-1)], b=pts[Math.min(n-1,i+1)];
+    let vx=b[0]-a[0], vy=b[1]-a[1]; const l=Math.hypot(vx,vy)||1;
+    tr.tx[i]=vx/l; tr.ty[i]=vy/l;
+  }
+  return tr;
+}
+
+function tpoint(tr, s){
+  const f=clamp(s, 0, tr.total-0.0001); const i=Math.floor(f), t=f-i;
+  const a=tr.pts[i], b=tr.pts[Math.min(tr.n-1,i+1)];
+  return [a[0]+(b[0]-a[0])*t, a[1]+(b[1]-a[1])*t];
+}
+function tframe(tr, s){
+  const f=clamp(s, 0, tr.total-0.0001); const i=Math.floor(f), t=f-i, j=Math.min(tr.n-1,i+1);
+  let x=tr.tx[i]+(tr.tx[j]-tr.tx[i])*t, y=tr.ty[i]+(tr.ty[j]-tr.ty[i])*t; const l=Math.hypot(x,y)||1;
+  return [x/l, y/l];
+}
+function tworld(tr, s, d, z){
+  const f=clamp(s, 0, tr.total-0.0001); const i=Math.floor(f), t=f-i, j=Math.min(tr.n-1,i+1);
+  const p=tr.pts[i], q=tr.pts[j];
+  const px=p[0]+(q[0]-p[0])*t, py=p[1]+(q[1]-p[1])*t;
+  let tx=tr.tx[i]+(tr.tx[j]-tr.tx[i])*t, ty=tr.ty[i]+(tr.ty[j]-tr.ty[i])*t; const l=Math.hypot(tx,ty)||1; tx/=l; ty/=l;
+  return [px+ty*d, py-tx*d, z||0];
+}
+
+/* ============================ 难度 & 关卡生成 ============================ */
+const DIFF = {
+  1:{ name:'一层', tag:'轻松', stars:1, spd:9.2, acc:0.11, vmax:12.4, bonus:100, desc:'路程最短、障碍稀疏，适合热身。' },
+  2:{ name:'二层', tag:'标准', stars:2, spd:10.2, acc:0.14, vmax:13.9, bonus:200, desc:'会绕一条路，节奏更快、障碍变密。' },
+  3:{ name:'三层', tag:'硬核', stars:3, spd:11.3, acc:0.17, vmax:15.4, bonus:300, desc:'绕远路，障碍最密、速度最快。' }
+};
+
+function addBookLine(pk, sA, sB, d, z, rng, gap){
+  const step = gap || 1.75;
+  for(let s=sA; s<=sB; s+=step) pk.push({ t:'book', s:+s.toFixed(1), d, z, v:Math.floor(rng()*4), ph:rng()*6, got:false });
+}
+
+function freeLaneAt(obs, s, win, rng){
+  const used=new Set();
+  for(const o of obs){
+    if(Math.abs(o.s-s)<win){ if(o.t==='bar') return null; used.add(Math.round(o.d/LANE_W)); }
+  }
+  const free=[-1,0,1].filter(l=>!used.has(l));
+  if(!free.length) return null;
+  return free[Math.floor(rng()*free.length)];
+}
+
+function genLevel(tr, dfloor, rng){
+  const obs=[], pk=[];
+  const s0 = tr.startS + 32, sEnd = tr.total - 15;
+  const gaps = { 1:[15,23], 2:[11.5,17], 3:[8.8,13.5] }[dfloor];
+  const kinds = ['duck','cat','books','cone'];
+  const barChance = dfloor===1?0.07 : dfloor===2?0.14 : 0.18;
+  const doubleChance = dfloor===1?0.18 : dfloor===2?0.30 : 0.36;
+  let s = s0 + rng()*5;
+  let guard=0;
+  while(s < sEnd-6 && guard++<200){
+    if(rng()<barChance){
+      obs.push({ t:'bar', s:+s.toFixed(1), d:0, v:Math.floor(rng()*3), h:0 });
+      const lane=Math.floor(rng()*3)-1;
+      for(let i=0;i<4;i++) pk.push({ t:'book', s:+(s+1.7+i*1.55).toFixed(1), d:lane*LANE_W, z:0.55, v:Math.floor(rng()*4), ph:rng()*6, got:false });
+      s += gaps[0]+rng()*(gaps[1]-gaps[0]) + 3;
+      continue;
+    }
+    const lanes=[-1,0,1];
+    for(let i=2;i>0;i--){ const j=Math.floor(rng()*(i+1)); const tmp=lanes[i]; lanes[i]=lanes[j]; lanes[j]=tmp; }
+    const nBlock = rng()<doubleChance ? 2 : 1;
+    const blocked = lanes.slice(0,nBlock);
+    for(const L of blocked){
+      const k=kinds[Math.floor(rng()*kinds.length)];
+      obs.push({ t:k, s:+s.toFixed(1), d:L*LANE_W, lane:L, h: k==='books'?1.05 : k==='cat'?0.85 : k==='duck'?0.9 : 0.8, v:Math.floor(rng()*3) });
+    }
+    if(nBlock===1){
+      const L=blocked[0];
+      if(rng()<0.5){
+        const d=L*LANE_W, n=5;
+        for(let i=0;i<n;i++){ const t=i/(n-1); pk.push({ t:'book', s:+(s-3.0+i*1.5).toFixed(1), d, z:1.05+Math.sin(t*Math.PI)*1.32, v:Math.floor(rng()*4), ph:rng()*6, got:false }); }
+      } else {
+        const freeL=lanes.find(l=>l!==L);
+        addBookLine(pk, s-1.0, s+gaps[0]*0.66, freeL*LANE_W, 1.05, rng);
+      }
+    } else {
+      const freeL=lanes[2];
+      addBookLine(pk, s-1.0, s+gaps[0]*0.68, freeL*LANE_W, 1.05, rng);
+    }
+    s += gaps[0]+rng()*(gaps[1]-gaps[0]);
+  }
+  // 道具：磁铁 / 提神饮料 / 护盾饭卡
+  const order=['magnet','boost','shield'];
+  let ps = tr.startS + 52 + rng()*24, oi=Math.floor(rng()*3), pguard=0;
+  while(ps < sEnd-26 && pguard++<20){
+    const L=freeLaneAt(obs, ps, 5.5, rng);
+    if(L!==null) pk.push({ t:order[oi%3], s:+ps.toFixed(1), d:L*LANE_W, z:1.35, ph:rng()*6, got:false });
+    oi++; ps += 100 + rng()*55;
+  }
+  // 《五三》两本
+  for(const frac of [0.32+rng()*0.1, 0.66+rng()*0.1]){
+    const ss = tr.startS + tr.len*frac;
+    const L=freeLaneAt(obs, ss, 6, rng);
+    if(L!==null) pk.push({ t:'53', s:+ss.toFixed(1), d:L*LANE_W, z:1.35, ph:rng()*6, got:false });
+  }
+  obs.sort((a,b)=>a.s-b.s); pk.sort((a,b)=>a.s-b.s);
+  return {obs, pk};
+}
+
+/* =========================================================
+   抢饭跑酷 · 珠海一中  ——  main: renderer / game loop / UI
+   ========================================================= */
+const canvas=$('#game'), ctx=canvas.getContext('2d');
+let W=0,H=0,DPR=1,CX=0,CY=0,Cf=700,PORTRAIT=false,horizonY=0;
+const NEAR=0.35;
+const CAM={x:0,y:0,z:3};
+let camF=[0,1,0], camR=[1,0,0], camU=[0,0,1];
+
+function resize(){
+  DPR=Math.min(2, window.devicePixelRatio||1);
+  W=Math.max(300, window.innerWidth); H=Math.max(300, window.innerHeight);
+  canvas.width=Math.round(W*DPR); canvas.height=Math.round(H*DPR);
+  canvas.style.width=W+'px'; canvas.style.height=H+'px';
+  CX=W/2; CY=H/2; PORTRAIT=H>W*1.05;
+  const hfov=(PORTRAIT?62:72)*Math.PI/180;
+  Cf=(W/2)/Math.tan(hfov/2);
+  if(state==='pause' || state==='finish' || state==='fail') { /* next frame redraws */ }
+}
+
+function setCam(px,py,pz, tx,ty,tz){
+  let fx=tx-px, fy=ty-py, fz=tz-pz; const fl=Math.hypot(fx,fy,fz)||1; fx/=fl; fy/=fl; fz/=fl;
+  let rx=fy, ry=-fx, rz=0; const rl=Math.hypot(rx,ry)||1; rx/=rl; ry/=rl;
+  const ux=ry*fz-rz*fy, uy=rz*fx-rx*fz, uz=rx*fy-ry*fx;
+  CAM.x=px; CAM.y=py; CAM.z=pz; camF=[fx,fy,fz]; camR=[rx,ry,rz]; camU=[ux,uy,uz];
+}
+function toCam(x,y,z){
+  const dx=x-CAM.x, dy=y-CAM.y, dz=z-CAM.z;
+  return [dx*camR[0]+dy*camR[1]+dz*camR[2], dx*camU[0]+dy*camU[1]+dz*camU[2], dx*camF[0]+dy*camF[1]+dz*camF[2]];
+}
+function projCam(c){ return [CX+Cf*c[0]/c[2], CY-Cf*c[1]/c[2]]; }
+function clipNear(cs){
+  const out=[], n=cs.length;
+  for(let i=0;i<n;i++){
+    const a=cs[i], b=cs[(i+1)%n];
+    const ain=a[2]>=NEAR, bin=b[2]>=NEAR;
+    if(ain) out.push(a);
+    if(ain!==bin){
+      const t=(NEAR-a[2])/(b[2]-a[2]);
+      out.push([a[0]+(b[0]-a[0])*t, a[1]+(b[1]-a[1])*t, NEAR]);
+    }
+  }
+  return out.length>=3?out:null;
+}
+function fillCam(cs, style){
+  const cl=clipNear(cs); if(!cl) return;
+  ctx.beginPath();
+  for(let i=0;i<cl.length;i++){ const p=projCam(cl[i]); if(i) ctx.lineTo(p[0],p[1]); else ctx.moveTo(p[0],p[1]); }
+  ctx.closePath(); ctx.fillStyle=style; ctx.fill();
+}
+function fillPolyMap(pts, style, z){
+  const cs=new Array(pts.length);
+  for(let i=0;i<pts.length;i++) cs[i]=toCam(pts[i][0], pts[i][1], z||0.02);
+  fillCam(cs, style);
+}
+function drawBillboard(spr, wx, wy, wz, hWorld, opt){
+  const c=toCam(wx,wy,wz); if(c[2]<0.45) return;
+  const p=projCam(c); const hp=Cf*hWorld/c[2]; if(hp<1.5) return;
+  const wp=hp*spr.width/spr.height; const sx=(opt&&opt.sx!=null)?opt.sx:1;
+  if(p[0]+wp<0 || p[0]-wp>W) return;
+  const a=(opt&&opt.alpha!=null)?opt.alpha:1;
+  if(a<1) ctx.globalAlpha=a;
+  ctx.drawImage(spr, p[0]-wp*sx/2, p[1]-hp, wp*sx, hp);
+  if(a<1) ctx.globalAlpha=1;
+}
+
+/* ---------------- 状态 ---------------- */
+let state='menu';
+let previewTrack=null, track=null;
+let P=null, obs=[], pk=[], score=0, books=0, bigs=0, runT=0;
+let curCombo='', curResult=null, resultShown=false;
+let countT=0, countStep=-1, goFlashT=0, finishT=0;
+let floaters=[], camLat=0, camShake=0, perfT=0, _toastTimer=0;
+let view={sCam:0, menuS:0};
+let lastTs=0;
+const BILLS=[];
+
+/* ---------------- 天空 / 地面 ---------------- */
+function drawSky(){
+  let fx=camF[0], fy=camF[1]; const fl=Math.hypot(fx,fy)||1; fx/=fl; fy/=fl;
+  const cs=toCam(CAM.x+fx*5000, CAM.y+fy*5000, CAM.z);
+  horizonY = cs[2]>0 ? projCam(cs)[1] : H*0.35;
+  horizonY = clamp(horizonY, H*0.06, H*0.82);
+  const sky=ctx.createLinearGradient(0,0,0,horizonY);
+  sky.addColorStop(0,'#68a3d6'); sky.addColorStop(.55,'#a6d0e8'); sky.addColorStop(1,'#f4efdc');
+  ctx.fillStyle=sky; ctx.fillRect(0,0,W,Math.max(0,horizonY)+1);
+  // 太阳
+  const sx=W*0.8, sy=Math.max(24, horizonY*0.2);
+  const sg=ctx.createRadialGradient(sx,sy,4,sx,sy,74);
+  sg.addColorStop(0,'#fff9da'); sg.addColorStop(.25,'rgba(255,242,196,.85)'); sg.addColorStop(1,'rgba(255,242,196,0)');
+  ctx.fillStyle=sg; ctx.beginPath(); ctx.arc(sx,sy,74,0,TAU); ctx.fill();
+  // 云
+  ctx.fillStyle='rgba(255,255,255,.72)';
+  const t=perfT*0.005;
+  for(let i=0;i<5;i++){
+    const x=((i*0.27+0.06+t*(0.55+i*0.12))%1.3)*(W+260)-130;
+    const y=horizonY*(0.2+0.12*(i%3))+6; const sc=0.7+0.25*((i*7)%3);
+    ell(ctx,x,y,52*sc,17*sc); ctx.fill();
+    ell(ctx,x-32*sc,y+7*sc,32*sc,12*sc); ctx.fill();
+    ell(ctx,x+34*sc,y+5*sc,30*sc,11*sc); ctx.fill();
+  }
+  // 地面渐变
+  const gg=ctx.createLinearGradient(0,horizonY,0,H);
+  gg.addColorStop(0,'#b7c49b'); gg.addColorStop(.22,'#8fa96c'); gg.addColorStop(1,'#6a8c4e');
+  ctx.fillStyle=gg; ctx.fillRect(0,horizonY-1,W,H-horizonY+1);
+}
+
+function decalC(d){ if(!d._c){ let x=0,y=0; for(const p of d.pts){ x+=p[0]; y+=p[1]; } d._c=[x/d.pts.length, y/d.pts.length]; } return d._c; }
+function drawDecals(){
+  const list=[];
+  for(const d of DECAL_ONLY){
+    const c=decalC(d); const dx=c[0]-CAM.x, dy=c[1]-CAM.y; const d2=dx*dx+dy*dy;
+    if(d2>245*245) continue; const cs=toCam(c[0],c[1],0); if(cs[2]<-75) continue;
+    list.push([d2,d]);
+  }
+  list.sort((a,b)=>b[0]-a[0]);
+  for(const it of list){
+    const d=it[1];
+    if(d.t==='stadium'){
+      fillPolyMap(d.pts,'#a64b40',0.012);
+      if(!d.inner){ const c=decalC(d); d.inner=d.pts.map(p=>[c[0]+(p[0]-c[0])*0.68, c[1]+(p[1]-c[1])*0.80]); }
+      fillPolyMap(d.inner,'#78934a',0.018);
+      const cc=decalC(d); const ring=[]; for(let i=0;i<14;i++){ const a=i/14*TAU; ring.push([cc[0]+Math.cos(a)*8.5, cc[1]+Math.sin(a)*8.5]); }
+      fillPolyMap(ring,'rgba(255,255,255,.2)',0.021);
+    } else if(d.t==='pond'){
+      fillPolyMap(d.pts,'#355d4b',0.012);
+    } else {
+      fillPolyMap(d.pts, d.c, 0.02);
+    }
+  }
+  // 市政小路的浅色描边（额外一点层次：草坪上的步道 padding 由 drawSitePaths 负责）
+}
+
+function drawSitePaths(){
+  const quads=[];
+  for(const p of PATHS){
+    let minx=1e9,maxx=-1e9,miny=1e9,maxy=-1e9;
+    for(const q of p.pts){ if(q[0]<minx)minx=q[0]; if(q[0]>maxx)maxx=q[0]; if(q[1]<miny)miny=q[1]; if(q[1]>maxy)maxy=q[1]; }
+    const cxm=(minx+maxx)/2, cym=(miny+maxy)/2;
+    if(Math.hypot(cxm-CAM.x, cym-CAM.y)>210) continue;
+    const hw=p.w/2;
+    for(let i=0;i<p.pts.length-1;i++){
+      const a=p.pts[i], b=p.pts[i+1]; const dx=b[0]-a[0], dy=b[1]-a[1]; const L=Math.hypot(dx,dy); if(L<0.25) continue;
+      const ux=dx/L, uy=dy/L; const steps=Math.max(1, Math.ceil(L/10));
+      for(let k=0;k<steps;k++){
+        const ax=a[0]+dx*k/steps, ay=a[1]+dy*k/steps, bx=a[0]+dx*(k+1)/steps, by=a[1]+dy*(k+1)/steps;
+        const cs=[
+          toCam(ax+uy*hw, ay-ux*hw, 0.03), toCam(bx+uy*hw, by-ux*hw, 0.03),
+          toCam(bx-uy*hw, by+ux*hw, 0.03), toCam(ax-uy*hw, ay+ux*hw, 0.03)
+        ];
+        const mx=(ax+bx)/2-CAM.x, my=(ay+by)/2-CAM.y;
+        quads.push([mx*mx+my*my, cs, p.c]);
+      }
+    }
+  }
+  quads.sort((a,b)=>b[0]-a[0]);
+  for(const q of quads) fillCam(q[1], q[2]);
+}
+
+function frameAt(tr,s){
+  const f=clamp(s, 0, tr.total-0.0001); const i=Math.floor(f), t=f-i, j=Math.min(tr.n-1,i+1);
+  const a=tr.pts[i], b=tr.pts[j];
+  let tx=tr.tx[i]+(tr.tx[j]-tr.tx[i])*t, ty=tr.ty[i]+(tr.ty[j]-tr.ty[i])*t; const l=Math.hypot(tx,ty)||1;
+  return { s, x:a[0]+(b[0]-a[0])*t, y:a[1]+(b[1]-a[1])*t, tx:tx/l, ty:ty/l };
+}
+function checker(tr, s0, rows, cols, cellLen){
+  for(let r=0;r<rows;r++) for(let c=0;c<cols;c++){
+    const sa=s0+r*cellLen, sb=sa+cellLen;
+    const da=-TRACK_HW+c*(2*TRACK_HW/cols), db=da+(2*TRACK_HW/cols);
+    const fa=frameAt(tr,sa), fb=frameAt(tr,sb);
+    fillCam([
+      toCam(fb.x+fb.ty*da, fb.y-fb.tx*da, 0.065), toCam(fb.x+fb.ty*db, fb.y-fb.tx*db, 0.065),
+      toCam(fa.x+fa.ty*db, fa.y-fa.tx*db, 0.065), toCam(fa.x+fa.ty*da, fa.y-fa.tx*da, 0.065)
+    ], (r+c)%2 ? '#3d3a35' : '#f7f1e3');
+  }
+}
+function drawTrackRibbon(tr){
+  const sCam=view.sCam;
+  const sA=Math.max(0, sCam-3), sB=Math.min(tr.total, sCam+118);
+  if(sB<=sA+0.5) return;
+  const M=Math.max(2, Math.ceil((sB-sA)/2.6));
+  const fr=new Array(M+1);
+  for(let i=0;i<=M;i++){
+    const s=sA+(sB-sA)*i/M; const f=clamp(s,0,tr.total-0.0001); const idx=Math.floor(f), t=f-idx, j=Math.min(tr.n-1,idx+1);
+    const a=tr.pts[idx], b=tr.pts[j];
+    let tx=tr.tx[idx]+(tr.tx[j]-tr.tx[idx])*t, ty=tr.ty[idx]+(tr.ty[j]-tr.ty[idx])*t; const l=Math.hypot(tx,ty)||1;
+    fr[i]={ s, x:a[0]+(b[0]-a[0])*t, y:a[1]+(b[1]-a[1])*t, tx:tx/l, ty:ty/l };
+  }
+  function band(d0,d1,color,z){
+    for(let i=M-1;i>=0;i--){
+      const A=fr[i], B=fr[i+1];
+      fillCam([
+        toCam(B.x+B.ty*d0, B.y-B.tx*d0, z), toCam(B.x+B.ty*d1, B.y-B.tx*d1, z),
+        toCam(A.x+A.ty*d1, A.y-A.tx*d1, z), toCam(A.x+A.ty*d0, A.y-A.tx*d0, z)
+      ], color);
+    }
+  }
+  band(-TRACK_HW-0.36, TRACK_HW+0.36, '#b3a17f', 0.045);
+  band(-TRACK_HW, TRACK_HW, '#eadfc6', 0.05);
+  band(-TRACK_HW, -TRACK_HW+0.24, '#e2a23f', 0.055);
+  band(TRACK_HW-0.24, TRACK_HW, '#e2a23f', 0.055);
+  // 车道虚线
+  for(const d of [-LANE_W/2, LANE_W/2]){
+    const s0=Math.floor(sA/3.2)*3.2;
+    for(let s=s0; s<sB; s+=3.2){
+      const a=Math.max(s,sA), b=Math.min(s+1.75, sB); if(b-a<0.4) continue;
+      const fa=frameAt(tr,a), fb=frameAt(tr,b), hw=0.065;
+      fillCam([
+        toCam(fb.x+fb.ty*(d-hw), fb.y-fb.tx*(d-hw), 0.06), toCam(fb.x+fb.ty*(d+hw), fb.y-fb.tx*(d+hw), 0.06),
+        toCam(fa.x+fa.ty*(d+hw), fa.y-fa.tx*(d+hw), 0.06), toCam(fa.x+fa.ty*(d-hw), fa.y-fa.tx*(d-hw), 0.06)
+      ], 'rgba(255,250,236,.9)');
+    }
+  }
+  checker(tr, tr.startS-3.4, 2, 9, 0.5);
+  checker(tr, tr.finishS-1.2, 2, 9, 0.55);
+}
+
+/* ---------------- 盒体建筑 ---------------- */
+function drawBox(b){
+  const h=b.h;
+  for(const e of b.edges){
+    const mx=(e.a[0]+e.c[0])/2, my=(e.a[1]+e.c[1])/2;
+    if(e.nx*(CAM.x-mx)+e.ny*(CAM.y-my) <= 0.02) continue;
+    const lam=e.nx*0.34 + e.ny*(-0.46);
+    const k=clamp(0.92+0.12*lam, 0.78, 1.06);
+    const A=e.a, C=e.c;
+    fillCam([toCam(A[0],A[1],0), toCam(C[0],C[1],0), toCam(C[0],C[1],h), toCam(A[0],A[1],h)], shade(b.w,k));
+    if(h>5 && e.len>3.2){
+      const cafe=(b.k==='canteen1'||b.k==='canteen2');
+      const bandCol = cafe ? 'rgba(98,62,34,0.36)'
+                   : b.k==='teach' ? 'rgba(66,98,124,0.46)'
+                   : 'rgba(72,80,88,0.34)';
+      // 一排排窗带（每 3.5 米一层）
+      for(let z=3.1; z+1.25<=h-2.2; z+=3.5){
+        fillCam([toCam(A[0],A[1],z), toCam(C[0],C[1],z), toCam(C[0],C[1],z+1.25), toCam(A[0],A[1],z+1.25)], bandCol);
+        // 窗带下方的浅色窗台线
+        fillCam([toCam(A[0],A[1],z-0.18), toCam(C[0],C[1],z-0.18), toCam(C[0],C[1],z), toCam(A[0],A[1],z)], shade('#f4eddc',k));
+      }
+      // 顶层檐口
+      fillCam([toCam(A[0],A[1],h-0.95), toCam(C[0],C[1],h-0.95), toCam(C[0],C[1],h), toCam(A[0],A[1],h)], shade('#f6efdd',k));
+    }
+  }
+}
+
+/* ---------------- 地面小物件 ---------------- */
+function drawPuddle(wx,wy){
+  const c=toCam(wx,wy,0.04); if(c[2]<0.5) return;
+  const p=projCam(c); const rx=Cf*1.05/c[2], ry=rx*0.36;
+  ctx.fillStyle='rgba(58,120,160,.82)'; ctx.beginPath(); ctx.ellipse(p[0],p[1],rx,ry,0,0,TAU); ctx.fill();
+  ctx.strokeStyle='rgba(30,70,100,.45)'; ctx.lineWidth=Math.max(1,rx*0.045); ctx.stroke();
+  ctx.fillStyle='rgba(190,228,245,.55)'; ctx.beginPath(); ctx.ellipse(p[0]-rx*0.25,p[1]-ry*0.25,rx*0.4,ry*0.3,0,0,TAU); ctx.fill();
+}
+
+const gateCache={};
+function getGate(dest, df){
+  const k=dest+df; if(!gateCache[k]) gateCache[k]=makeGateSprite(`${CAN_INFO[dest].name} · ${FLOOR_CN[df-1]}层`);
+  return gateCache[k];
+}
+
+function drawWorldObjects(tr, mode){
+  const list=[];
+  const push=(k,fn)=>list.push([k,fn]);
+  for(const b of BOXES){
+    const dx=b.cx-CAM.x, dy=b.cy-CAM.y; const d2=dx*dx+dy*dy;
+    if(d2>198*198) continue;
+    const cs=toCam(b.cx,b.cy,b.h*0.5); if(cs[2]<-b.rad-4) continue;
+    push(d2, ()=>drawBox(b));
+  }
+  for(const t of TREES){
+    const dx=t.x-CAM.x, dy=t.y-CAM.y; const d2=dx*dx+dy*dy; if(d2>128*128) continue;
+    const cs=toCam(t.x,t.y,1.5); if(cs[2]<1.2) continue;
+    push(d2, ()=>{
+      const h = t.k==='round' ? 8.0*t.sc : t.k==='palm' ? 9.6*t.sc : 2.4*t.sc;
+      const spr = t.k==='round' ? SPR.round[t.v%3] : t.k==='palm' ? SPR.palm[t.v%2] : SPR.bush[t.v%2];
+      drawBillboard(spr, t.x, t.y, 0, h);
+    });
+  }
+  for(const bb of BILLS){
+    const dx=bb.x-CAM.x, dy=bb.y-CAM.y; const d2=dx*dx+dy*dy; if(d2>210*210) continue;
+    const cs=toCam(bb.x,bb.y,bb.h*0.4); if(cs[2]<-8) continue;
+    push(d2, ()=>drawBillboard(bb.spr, bb.x, bb.y, 0, bb.h));
+  }
+  if(tr){
+    const fg=frameAt(tr, Math.max(0, tr.finishS-9.0));
+    const dx=fg.x-CAM.x, dy=fg.y-CAM.y; const d2=dx*dx+dy*dy;
+    if(d2<150*150) push(d2, ()=>drawBillboard(getGate(tr.dest, tr.dfloor), fg.x, fg.y, 0, 5.8));
+  }
+  if(mode==='play' && tr && P){
+    const sCam=view.sCam;
+    for(const o of obs){
+      if(o.s<sCam-5 || o.s>sCam+125) continue;
+      const f=frameAt(tr,o.s); const wx=f.x+f.ty*o.d, wy=f.y-f.tx*o.d;
+      const dx=wx-CAM.x, dy=wy-CAM.y; const d2=dx*dx+dy*dy;
+      if(o.t==='puddle'){ push(d2, ()=>drawPuddle(wx,wy)); }
+      else if(o.t==='bar'){ const spr=SPR.bar[o.v%3]; push(d2, ()=>drawBillboard(spr, wx, wy, 0, 3.05)); }
+      else {
+        const spr=o.t==='duck'?SPR.duck : o.t==='cat'?SPR.cat : o.t==='books'?SPR.books : SPR.cone;
+        const h=o.t==='books'?1.28 : o.t==='cat'?0.98 : o.t==='duck'?1.0 : 1.02;
+        push(d2, ()=>drawBillboard(spr, wx, wy, 0, h));
+      }
+    }
+    for(const p of pk){
+      if(p.got) continue;
+      if(p.s<sCam-3 || p.s>sCam+95) continue;
+      const f=frameAt(tr,p.s); const wx=f.x+f.ty*p.d, wy=f.y-f.tx*p.d;
+      const dx=wx-CAM.x, dy=wy-CAM.y; const d2=dx*dx+dy*dy;
+      if(p.t==='book'){
+        const spr=SPR.book[p.v&3]; const sx=0.32+0.68*Math.abs(Math.cos(perfT*4+p.ph));
+        const z=p.z+0.07*Math.sin(perfT*3+p.ph)-0.52;
+        push(d2, ()=>drawBillboard(spr, wx, wy, z, 1.08, {sx}));
+      } else if(p.t==='53'){
+        const sx=0.36+0.64*Math.abs(Math.cos(perfT*3+p.ph));
+        const z=p.z+0.1*Math.sin(perfT*2.6+p.ph)-0.68;
+        push(d2, ()=>drawBillboard(SPR.b53, wx, wy, z, 1.4, {sx}));
+      } else {
+        const z=p.z+0.12*Math.sin(perfT*3+p.ph)-0.72;
+        push(d2, ()=>drawBillboard(SPR.pow[p.t], wx, wy, z, 1.45));
+      }
+    }
+    if(P && state!=='menu'){ const w=tworld(tr,P.s,P.d,P.py); const dx=w[0]-CAM.x, dy=w[1]-CAM.y; push(dx*dx+dy*dy, ()=>drawPlayer()); }
+  }
+  list.sort((a,b)=>b[0]-a[0]);
+  for(let i=0;i<list.length;i++) list[i][1]();
+}
+
+/* ---------------- 角色：奶娃（黄色小团子 + 书包） ---------------- */
+function drawLimb(g,x,y,ang,len,w,color,isLeg){
+  g.save(); g.translate(x,y); g.rotate(ang);
+  g.fillStyle=color; rr(g,-w/2,0,w,len,w*0.48); g.fill();
+  if(isLeg){ g.fillStyle='#d19d14'; ell(g,0,len+0.5,w*0.62,w*0.36); g.fill(); }
+  g.restore();
+}
+function drawMascot(cx,by,u){
+  const g=ctx; g.save(); g.translate(cx,by); g.scale(u,u);
+  if(P.invuln>0 && state==='play' && (Math.floor(perfT*16)%2===0)) g.globalAlpha=0.45;
+  const sliding=P.slide>0 && P.py<=0.03;
+  const air=P.py>0.03;
+  const cel=P.celebrate;
+  if(sliding){ g.translate(0,-1); g.scale(1.3,0.5); g.translate(-5,0); g.rotate(-0.12); }
+  if(P.dead){ g.rotate(0.55); g.translate(10,-8); }
+  const ph=P.runT*13.5;
+  let legL=0, legR=0, armL=0, armR=0;
+  if(sliding){ legL=-1.95; legR=-1.3; armL=2.2; armR=1.9; }
+  else if(air){ legL=-1.05; legR=1.25; armL=2.55; armR=2.3; }
+  else if(cel){ const wv=Math.sin(perfT*11); legL=0.28*Math.sin(perfT*8); legR=-legL; armL=2.45+wv*0.55; armR=2.45-wv*0.55; }
+  else if(P.dead){ legL=0.5; legR=-0.4; armL=1.2; armR=-1.0; }
+  else { const s=Math.sin(ph); legL=-0.78*s; legR=0.78*s; armL=-0.9*s; armR=0.9*s; }
+  const bounce=(!air&&!sliding&&!P.dead&&!cel)?Math.abs(Math.sin(ph))*2.2:0;
+  g.translate(0,-bounce*0.6);
+  drawLimb(g,-9,-15,legL,20,11,'#e6ae16',true);
+  drawLimb(g, 9,-15,legR,20,11,'#e6ae16',true);
+  drawLimb(g,-19,-52,armL,18,9.5,'#eebb1c',false);
+  drawLimb(g, 19,-52,armR,18,9.5,'#eebb1c',false);
+  // 身体（梨形）
+  g.fillStyle='#f6c724';
+  g.beginPath(); g.ellipse(0,-32,24,23,0,0,TAU); g.fill();
+  g.beginPath(); g.ellipse(0,-58,19.5,19,0,0,TAU); g.fill();
+  g.fillStyle='rgba(180,120,10,.16)'; g.beginPath(); g.ellipse(8,-34,15,20,0.15,0,TAU); g.fill();
+  // 书包
+  g.fillStyle='#3b7fd0'; rr(g,-16,-64,32,38,11); g.fill();
+  g.fillStyle='#2e6db8'; rr(g,-11,-45,22,15,6); g.fill();
+  g.fillStyle='rgba(255,255,255,.35)'; rr(g,-13,-61,8,10,4); g.fill();
+  g.strokeStyle='#255a9e'; g.lineWidth=2.5; g.beginPath(); g.arc(0,-66,7,Math.PI*1.08,Math.PI*1.92); g.stroke();
+  // 头顶小揪
+  g.strokeStyle='#e6b01a'; g.lineWidth=3.2; g.lineCap='round';
+  g.beginPath(); g.moveTo(-3,-76); g.quadraticCurveTo(-8,-86,-12,-84); g.stroke();
+  g.beginPath(); g.moveTo(3,-76); g.quadraticCurveTo(8,-87,12,-83); g.stroke();
+  g.restore(); g.globalAlpha=1;
+}
+function drawPlayer(){
+  const gw=tworld(track, P.s, P.d, 0); const cg=toCam(gw[0],gw[1],0.04);
+  if(cg[2]>0.5){
+    const pg=projCam(cg); const rx=Cf*0.66/cg[2];
+    const a=clamp(0.30*(1-P.py/2.4), 0.06, 0.30);
+    ctx.fillStyle='rgba(30,26,12,'+a.toFixed(3)+')';
+    ctx.beginPath(); ctx.ellipse(pg[0],pg[1],rx,rx*0.34,0,0,TAU); ctx.fill();
+  }
+  const w=tworld(track, P.s, P.d, P.py); const c=toCam(w[0],w[1],w[2]); if(c[2]<0.5) return;
+  const p=projCam(c); const u=Cf*1.62/c[2]/100;
+  drawMascot(p[0], p[1], u);
+}
+
+/* ---------------- 标签 / 飘字 / 屏幕特效 ---------------- */
+const _tw=new Map();
+function drawLabels(){
+  ctx.textAlign='center'; ctx.textBaseline='middle';
+  for(const l of LMARKS){
+    const c=toCam(l.x,l.y,l.z); if(c[2]<2 || c[2]>155) continue;
+    const p=projCam(c); if(p[0]<-70||p[0]>W+70||p[1]<-24||p[1]>H+12) continue;
+    const isC=(l.name==='一饭堂'||l.name==='二饭堂');
+    const alpha=clamp(1.6-c[2]/92, 0.2, 0.96); if(alpha<0.26) continue;
+    const font=(isC?'800 ':'700 ')+(isC?13:12)+'px '+FONT;
+    let tw=_tw.get(l.name); if(tw==null){ ctx.font=font; tw=ctx.measureText(l.name).width; _tw.set(l.name,tw); }
+    const w=tw+16, h=20;
+    ctx.globalAlpha=alpha;
+    // 小pin
+    ctx.fillStyle=isC?'#c25031':'rgba(255,253,245,.9)';
+    ctx.beginPath(); ctx.arc(p[0],p[1]+2,3.2,0,TAU); ctx.fill();
+    ctx.strokeStyle='rgba(51,41,31,.5)'; ctx.lineWidth=1.1; ctx.stroke();
+    const x=p[0]-w/2, y=p[1]-h-3;
+    rr(ctx,x,y,w,h,9);
+    ctx.fillStyle=isC?'rgba(194,80,49,.94)':'rgba(255,252,244,.9)'; ctx.fill();
+    if(!isC){ ctx.strokeStyle='rgba(90,70,45,.34)'; ctx.lineWidth=1; ctx.stroke(); }
+    ctx.font=font; ctx.fillStyle=isC?'#fff8e8':'#4a3c2a';
+    ctx.fillText(l.name, p[0], y+h/2+0.5);
+    ctx.globalAlpha=1;
+  }
+}
+function floaterWorld(x,y,z,text,color){ floaters.push({x,y,z,text,color,t:0.9,life:0.9}); }
+function drawFloaters(){
+  ctx.textAlign='center'; ctx.textBaseline='middle';
+  for(const f of floaters){
+    const c=toCam(f.x,f.y,f.z); if(c[2]<0.5) continue;
+    const p=projCam(c); const k=1-f.t/f.life;
+    const y=p[1]-20-k*44;
+    ctx.globalAlpha=clamp(f.t/f.life*1.8,0,1);
+    ctx.font='800 15px '+FONT;
+    ctx.lineWidth=4; ctx.strokeStyle='rgba(40,30,15,.6)'; ctx.strokeText(f.text,p[0],y);
+    ctx.fillStyle=f.color||'#fff2c0'; ctx.fillText(f.text,p[0],y);
+  }
+  ctx.globalAlpha=1;
+}
+function drawScreenFx(mode){
+  if(mode==='play' && P && P.boost>0 && state==='play'){
+    ctx.save(); ctx.strokeStyle='rgba(255,255,255,.55)'; ctx.lineWidth=2; ctx.lineCap='round';
+    for(let i=0;i<10;i++){
+      const side=i%2?1:-1;
+      const y=((i*97+perfT*700*(0.6+i*0.16))%(H+120))-60;
+      const len=36+((i*37)%54);
+      const x=side>0 ? W-12-((i*23)%88) : 12+((i*23)%88);
+      ctx.globalAlpha=0.22+0.22*Math.sin(perfT*12+i);
+      ctx.beginPath(); ctx.moveTo(x,y); ctx.lineTo(x,y+len); ctx.stroke();
+    }
+    ctx.restore();
+  }
+}
+
+function drawScene(tr, mode){
+  ctx.setTransform(DPR,0,0,DPR,0,0);
+  ctx.clearRect(0,0,W,H);
+  drawSky();
+  drawDecals();
+  drawSitePaths();
+  drawTrackRibbon(tr);
+  drawWorldObjects(tr, mode);
+  drawFloaters();
+  drawLabels();
+  drawScreenFx(mode);
+}
+
+/* ---------------- 相机跟随 ---------------- */
+function camForTrack(tr, sPlayer, dt, latTarget, isMenu){
+  const back=PORTRAIT?6.1:7.4, hgt=PORTRAIT?4.45:4.0, look=PORTRAIT?11.2:12.0;
+  const sCam=clamp(sPlayer-back, 0, tr.total-0.6);
+  view.sCam=sCam;
+  camLat=lerp(camLat, isMenu?0:latTarget*0.55, 1-Math.exp(-dt*6));
+  const p=tpoint(tr,sCam), t=tframe(tr,sCam);
+  let px=p[0]+t[1]*camLat, py=p[1]-t[0]*camLat, pz=hgt;
+  // 朝向：以相机处切线为主，混一点前方 6 米的切线，转弯更顺
+  const t2=tframe(tr, Math.min(tr.total-0.1, sCam+6));
+  let fx=t[0]*0.56+t2[0]*0.44, fy=t[1]*0.56+t2[1]*0.44; const fl=Math.hypot(fx,fy)||1; fx/=fl; fy/=fl;
+  let tx=px+fx*look, ty=py+fy*look, tz=1.15;
+  if(camShake>0){
+    px+=(Math.random()-.5)*camShake*0.9; py+=(Math.random()-.5)*camShake*0.9; pz+=(Math.random()-.5)*camShake*0.6;
+    camShake=Math.max(0, camShake-dt*2.6);
+  }
+  setCam(px,py,pz, tx,ty,tz);
+}
+
+/* ============================ 菜单 / 选择 ============================ */
+const BLD_INFO={ 1:{name:'立德楼',grade:'高一'}, 2:{name:'尚德楼',grade:'高一'}, 3:{name:'格致楼',grade:'高二'}, 4:{name:'敦行楼',grade:'高二'}, 5:{name:'厚德楼',grade:'高三'} };
+const CAN_INFO={ '一':{name:'一饭堂',x:-17,y:56}, '二':{name:'二饭堂',x:-44,y:153} };
+const FLOOR_CN=['一','二','三','四','五'];
+const BKEY='zqpk_best_zh1_v1';
+let best={overall:null, routes:{}};
+try{ const b=JSON.parse(localStorage.getItem(BKEY)); if(b&&b.routes) best=b; }catch(e){}
+let sel={ b:1, floor:2, room:'立德楼 ③|2|201', dest:'一', dfloor:1 };
+
+const roomsOf=(b,f)=>ROOMS.filter(r=>r.b===b && r.floor===f);
+const floorsOf=b=>{ const s=new Set(); for(const r of ROOMS) if(r.b===b) s.add(r.floor); return [...s].sort((a,b)=>a-b); };
+const getRoom=id=>ROOMS.find(r=>r.id===id);
+const comboKey=(roomId,dest,df)=>roomId+'>'+dest+df;
+
+function estTime(len, f){
+  const D=DIFF[f], dAcc=(D.vmax*D.vmax - D.spd*D.spd)/(2*D.acc);
+  if(len<=dAcc) return (-D.spd+Math.sqrt(D.spd*D.spd+2*D.acc*len))/D.acc;
+  const t1=(D.vmax-D.spd)/D.acc; return t1+(len-dAcc)/D.vmax;
+}
+
+function refreshMenu(){
+  const bp=$('#bldPick'); bp.innerHTML='';
+  for(let b=1;b<=5;b++){
+    const el=document.createElement('button'); el.className='chip'+(sel.b===b?' on':'');
+    el.innerHTML=`<b>${b}栋 · ${BLD_INFO[b].name}</b><small>${BLD_INFO[b].grade}</small>`;
+    el.onclick=()=>{ Snd.resume(); Snd.click(); sel.b=b; const fl=floorsOf(b); if(!fl.includes(sel.floor)) sel.floor=fl[0]; const rs=roomsOf(b,sel.floor); if(!rs.some(r=>r.id===sel.room)) sel.room=rs[0].id; view.menuS=0; refreshMenu(); };
+    bp.appendChild(el);
+  }
+  const fp=$('#floorPick'); fp.innerHTML='';
+  for(const f of floorsOf(sel.b)){
+    const el=document.createElement('button'); el.className='chip'+(sel.floor===f?' on':''); el.textContent=f+'楼';
+    el.onclick=()=>{ Snd.click(); sel.floor=f; const rs=roomsOf(sel.b,f); if(!rs.some(r=>r.id===sel.room)) sel.room=rs[0].id; view.menuS=0; refreshMenu(); };
+    fp.appendChild(el);
+  }
+  const rp=$('#roomPick'); rp.innerHTML='';
+  for(const r of roomsOf(sel.b, sel.floor)){
+    const el=document.createElement('button'); el.className='chip'+(sel.room===r.id?' on':'');
+    el.innerHTML=`<b>${r.num}</b><small>${r.wing}</small>`;
+    el.onclick=()=>{ Snd.click(); sel.room=r.id; view.menuS=0; refreshMenu(); };
+    rp.appendChild(el);
+  }
+  const room=getRoom(sel.room);
+  $('#roomInfo').innerHTML=`起点已选：<b>${room.wing} ${room.floor}楼 ${room.num} 教室</b>（${BLD_INFO[sel.b].grade} · ${BLD_INFO[sel.b].name}）`;
+  const dp=$('#destPick'); dp.innerHTML='';
+  for(const k of ['一','二']){
+    const el=document.createElement('button'); el.className='chip'+(sel.dest===k?' on':'');
+    el.innerHTML=`${CAN_INFO[k].name}<small>一至三层，各一个难度</small>`;
+    el.onclick=()=>{ Snd.click(); sel.dest=k; view.menuS=0; refreshMenu(); };
+    dp.appendChild(el);
+  }
+  const df=$('#destFloor'); df.innerHTML='';
+  for(let f=1;f<=3;f++){
+    const D=DIFF[f]; const el=document.createElement('button'); el.className='chip'+(sel.dfloor===f?' on':'');
+    el.innerHTML=`<b>${FLOOR_CN[f-1]}层 · ${D.tag}</b><small>${'★'.repeat(f)}${'☆'.repeat(3-f)}</small>`;
+    el.onclick=()=>{ Snd.click(); sel.dfloor=f; view.menuS=0; refreshMenu(); };
+    df.appendChild(el);
+  }
+  $('#destInfo').innerHTML=`终点已选：<b>${CAN_INFO[sel.dest].name} ${FLOOR_CN[sel.dfloor-1]}层</b><br>${DIFF[sel.dfloor].desc}`;
+  previewTrack=buildTrack(room, sel.dest, sel.dfloor);
+  renderRouteInfo();
+  drawMinimap();
+}
+
+function renderRouteInfo(){
+  const room=getRoom(sel.room), tr=previewTrack, D=DIFF[sel.dfloor];
+  $('#routeTitle').textContent=`${room.wing} ${room.floor}楼 ${room.num} 教室 → ${CAN_INFO[sel.dest].name} ${FLOOR_CN[sel.dfloor-1]}层`;
+  $('#routeMeta').innerHTML=`全程约 <b>${Math.round(tr.len)} 米</b> · 难度 ${'★'.repeat(D.stars)}${'☆'.repeat(3-D.stars)} · 预计 <b>${Math.round(estTime(tr.len, sel.dfloor)+1.5)} 秒</b><br>${D.desc}`;
+  const ck=comboKey(sel.room, sel.dest, sel.dfloor);
+  const cb=best.routes[ck], o=best.overall;
+  $('#bestInfo').innerHTML=`本路线最佳：<b>${cb? cb.score+' 分' : '暂无'}</b>${cb?`（${cb.dist} 米 · ${cb.books} 本必刷题）`:''}<br>全校总最佳：<b>${o? o.score+' 分' : '暂无'}</b>${o?` · ${o.label||''}`:''}`;
+}
+
+function drawMinimap(){
+  const cv=$('#minimap'); if(!cv) return; const g=cv.getContext('2d');
+  const w=148, h=236; g.setTransform(2,0,0,2,0,0); g.clearRect(0,0,w,h);
+  const bx0=-192,bx1=100,by0=-305,by1=335;
+  const sc=Math.min(w/(bx1-bx0), h/(by1-by0))*0.98;
+  const ox=(w-(bx1-bx0)*sc)/2 - bx0*sc, oy=(h-(by1-by0)*sc)/2 + by1*sc;
+  const X=x=>ox+x*sc, Y=y=>oy-y*sc;
+  g.fillStyle='#e7dfcc'; g.fillRect(0,0,w,h);
+  for(const d of DECAL_ONLY){
+    g.fillStyle = d.t==='stadium' ? '#c98a76' : d.t==='garden' ? '#a9bf8c' : d.t==='court' ? '#9fb9b2' : 'rgba(120,100,70,.12)';
+    g.beginPath(); d.pts.forEach((p,i)=> i?g.lineTo(X(p[0]),Y(p[1])):g.moveTo(X(p[0]),Y(p[1]))); g.closePath(); g.fill();
+  }
+  for(const b of BOXES){
+    if(b.k==='hedge') continue;
+    const isC=b.k==='canteen1'||b.k==='canteen2';
+    g.fillStyle = isC ? '#e2a23f' : '#d9ceb8'; g.strokeStyle='rgba(90,70,45,.4)'; g.lineWidth=0.7;
+    g.beginPath(); b.pts.forEach((p,i)=> i?g.lineTo(X(p[0]),Y(p[1])):g.moveTo(X(p[0]),Y(p[1]))); g.closePath(); g.fill(); g.stroke();
+  }
+  const tr=previewTrack;
+  if(tr){
+    g.lineJoin='round'; g.lineCap='round';
+    const path=()=>{ g.beginPath(); for(let i=0;i<tr.n;i+=3){ const p=tr.pts[i]; i?g.lineTo(X(p[0]),Y(p[1])):g.moveTo(X(p[0]),Y(p[1])); } const e=tr.pts[tr.n-1]; g.lineTo(X(e[0]),Y(e[1])); };
+    path(); g.strokeStyle='rgba(255,255,255,.9)'; g.lineWidth=4.2; g.stroke();
+    path(); g.strokeStyle='#c25031'; g.lineWidth=2.2; g.stroke();
+    const sp=tr.pts[Math.round(tr.startS)];
+    g.fillStyle='#2f8f57'; g.beginPath(); g.arc(X(sp[0]),Y(sp[1]),3.6,0,TAU); g.fill(); g.strokeStyle='#fff'; g.lineWidth=1.4; g.stroke();
+    const room=getRoom(sel.room);
+    if(room){ g.fillStyle='#2f8f57'; g.beginPath(); g.arc(X(room.cx),Y(room.cy),2.2,0,TAU); g.fill(); }
+    const ep=tr.pts[tr.n-1];
+    g.fillStyle='#c25031'; g.beginPath(); g.arc(X(ep[0]),Y(ep[1]),3.8,0,TAU); g.fill(); g.strokeStyle='#fff'; g.lineWidth=1.4; g.stroke();
+  }
+  g.textAlign='center'; g.textBaseline='middle';
+  for(const l of LMARKS){
+    if(l.name==='一饭堂'||l.name==='二饭堂'){
+      g.font='800 9px '+FONT; g.fillStyle='#8a3620';
+      g.fillText(l.name==='一饭堂'?'一饭堂':'二饭堂', X(l.x), Y(l.y)+(l.name==='一饭堂'?-9:9));
+    }
+  }
+  g.font='600 8px '+FONT; g.fillStyle='rgba(70,55,35,.7)';
+  g.fillText('田径场', X(46), Y(-200)); g.fillText('胜券广场', X(-94), Y(-153));
+  g.strokeStyle='rgba(90,70,45,.4)'; g.lineWidth=1; g.strokeRect(.5,.5,w-1,h-1);
+}
+
+/* ============================ HUD / 提示 ============================ */
+const _hudC={score:-1, books:-1, hearts:-1, dist:-1, fill:-9, route:''};
+function updateHUD(){
+  if(!track||!P) return;
+  const sc=Math.floor(score);
+  if(sc!==_hudC.score){ _hudC.score=sc; $('#hScore').textContent=sc.toLocaleString('en-US'); }
+  if(books!==_hudC.books){ _hudC.books=books; $('#hBooks').textContent=books; }
+  if(P.hearts!==_hudC.hearts){ _hudC.hearts=P.hearts; $('#hHearts').textContent='❤'.repeat(clamp(P.hearts,0,3))+'♡'.repeat(clamp(3-P.hearts,0,3)); }
+  const dist=clamp(Math.round(P.dist||0),0,Math.round(track.len));
+  if(dist!==_hudC.dist){ _hudC.dist=dist; $('#hDist').textContent=dist+' m / '+Math.round(track.len)+' m'; }
+  const pct=clamp((P.dist||0)/Math.max(1,track.len)*100,0,100);
+  if(Math.abs(pct-_hudC.fill)>0.3){ _hudC.fill=pct; $('#hFill').style.width=pct+'%'; $('#hDot').style.left=pct+'%'; }
+  const rm=track.room;
+  const rn=`${rm.wing} ${rm.floor}楼 ${rm.num} → ${CAN_INFO[track.dest].name} ${FLOOR_CN[track.dfloor-1]}层`;
+  if(rn!==_hudC.route){ _hudC.route=rn; $('#hRoute').textContent=rn; }
+}
+function updateBuffs(){
+  const hb=$('#hBuffs'); if(!hb) return;
+  let html='';
+  if(P && (state==='play'||state==='pause'||state==='finish'||state==='dying')){
+    if(P.magnet>0) html+=`<span class="buff"><i>🧲</i>吸题 ${P.magnet.toFixed(1)}s</span>`;
+    if(P.boost>0) html+=`<span class="buff"><i>⚡</i>冲刺 ${P.boost.toFixed(1)}s · 分数×2</span>`;
+    if(P.shield>0) html+=`<span class="buff"><i>🛡️</i>护盾饭卡</span>`;
+  }
+  if(hb._h!==html){ hb.innerHTML=html; hb._h=html; }
+}
+function showToast(txt){
+  const el=$('#toast'); el.textContent=txt; el.classList.add('show');
+  clearTimeout(_toastTimer); _toastTimer=setTimeout(()=>el.classList.remove('show'),1600);
+}
+function flash(color, op){
+  const el=$('#flash'); el.style.transition='none'; el.style.background=color; el.style.opacity=op;
+  void el.offsetWidth; el.style.transition='opacity .45s ease-out'; el.style.opacity=0;
+}
+function toggleSound(){
+  Snd.resume(); Snd.setOn(!Snd.on);
+  const b=$('#btnSound'); if(b) b.textContent=Snd.on?'🔊':'🔇';
+  try{ localStorage.setItem('zqpk_snd', Snd.on?'1':'0'); }catch(e){}
+}
+
+/* ============================ 记录 & 结算 ============================ */
+function saveBest(ck, res){
+  let newCombo=false, newOverall=false;
+  const prev=best.routes[ck];
+  if(!prev || res.score>prev.score){ best.routes[ck]={score:res.score, dist:res.dist, books:res.books, ms:+res.time.toFixed(1)}; newCombo=true; }
+  if(!best.overall || res.score>best.overall.score){ best.overall={score:res.score, dist:res.dist, books:res.books, label:res.routeLabel, ck}; newOverall=true; }
+  if(newCombo||newOverall){ try{ localStorage.setItem(BKEY, JSON.stringify(best)); }catch(e){} }
+  return {newCombo, newOverall};
+}
+function showResult(win){
+  resultShown=true; const r=curResult; if(!r) return;
+  const card=$('#resCard');
+  const cb=best.routes[curCombo];
+  const badge = win && (r.newOverall ? '🏆 新的全校最佳！' : (r.newCombo ? '🎉 这条路线的新纪录！' : ''));
+  const bestLine = win
+    ? `完赛奖励 +${r.bonus} 分（${DIFF[track.dfloor].name} +${DIFF[track.dfloor].bonus}，剩 ${r.hearts} 颗爱心 +${r.hearts*30}）<br>本路线最佳：<b>${cb? cb.score+' 分':'—'}</b>`
+    : `距离终点还差 <b>${Math.max(0, Math.round(track.len-P.dist))} 米</b><br>本路线最佳：<b>${cb? cb.score+' 分':'暂无'}</b>`;
+  card.innerHTML =
+    (badge?`<div class="newrec">${badge}</div>`:'')+
+    `<h2>${win?'🍚 抢到饭了！':'😵 被人群挤掉队了…'}</h2>`+
+    `<div class="sub">${win? r.routeLabel+' · 端稳餐盘开吃' : '差一点点，下次早点冲出教室'}</div>`+
+    `<div class="stat-big">${r.score}<small>分</small></div>`+
+    `<div class="stats">`+
+      `<div><b>${r.dist} m</b>${win?'冲刺距离':'坚持距离'}</div>`+
+      `<div><b>${r.books} 本</b>必刷题（+${r.books*10}）</div>`+
+      `<div><b>${r.bigs} 本</b>五三（+${r.bigs*88}）</div>`+
+      `<div><b>${r.time.toFixed(1)} 秒</b>${win?'全程用时':'撑了这么久'}</div>`+
+    `</div>`+
+    `<div class="bestline">${bestLine}</div>`+
+    `<div class="btns"><button id="resRetry">再来一局</button><button id="resMenu">${win?'换条路线':'返回菜单'}</button></div>`;
+  $('#resRetry').onclick=()=>{ Snd.click(); $('#result').classList.add('hidden'); startRun(); };
+  $('#resMenu').onclick=()=>{ Snd.click(); toMenu(); };
+  $('#result').classList.remove('hidden');
+  if(document.activeElement && document.activeElement.blur) document.activeElement.blur();
+}
+
+/* ============================ 一局游戏 ============================ */
+function startRun(){
+  Snd.resume(); Snd.click();
+  if(document.activeElement && document.activeElement.blur) document.activeElement.blur();
+  const room=getRoom(sel.room);
+  track=buildTrack(room, sel.dest, sel.dfloor);
+  curCombo=comboKey(room.id, sel.dest, sel.dfloor);
+  const rng=mulberry32(((Date.now()&0x7fffffff) ^ Math.floor(Math.random()*1e9))>>>0);
+  const lv=genLevel(track, sel.dfloor, rng);
+  obs=lv.obs; pk=lv.pk;
+  score=0; books=0; bigs=0; runT=0; floaters=[]; camLat=0; camShake=0;
+  P={ s:track.startS, d:0, lane:0, py:0, vy:0, slide:0, hearts:3, shield:0, magnet:0, boost:0, invuln:0, penalty:0, runT:0, dist:0, dead:false, celebrate:false, dieT:0 };
+  resultShown=false; curResult=null; finishT=0; goFlashT=0;
+  _hudC.score=-1; _hudC.books=-1; _hudC.hearts=-1; _hudC.dist=-1; _hudC.fill=-9; _hudC.route='';
+  $('#menu').classList.add('hidden'); $('#result').classList.add('hidden'); $('#pause').classList.add('hidden');
+  $('#hud').classList.remove('hidden'); $('#pad').classList.remove('hidden');
+  $('#hBuffs').innerHTML=''; $('#hBuffs')._h='';
+  state='count'; countT=1.5; countStep=-1;
+  const ct=$('#countText'); ct.classList.remove('hidden'); ct.textContent='3';
+  Snd.resume(); Snd.startMusic();
+  updateHUD();
+}
+function toMenu(){
+  state='menu'; Snd.stopMusic();
+  $('#result').classList.add('hidden'); $('#pause').classList.add('hidden');
+  $('#hud').classList.add('hidden'); $('#pad').classList.add('hidden');
+  $('#countText').classList.add('hidden'); $('#hBuffs').innerHTML=''; $('#hBuffs')._h='';
+  $('#menu').classList.remove('hidden');
+  view.menuS=0; camLat=0; camShake=0;
+  refreshMenu();
+}
+function togglePause(){
+  if(state==='play'){ state='pause'; $('#pauseSub').textContent=['饭点不等人啊','再歇就只剩汤了','想想三楼的烧腊…'][Math.floor(Math.random()*3)]; $('#pause').classList.remove('hidden'); }
+  else if(state==='pause'){ state='play'; $('#pause').classList.add('hidden'); }
+}
+function moveLane(dir){ if(state!=='play') return; const nl=clamp(P.lane+dir,-1,1); if(nl!==P.lane){ P.lane=nl; Snd.lane(); } }
+function doJump(){ if(state!=='play') return; if(P.slide>0) P.slide=0; if(P.py<=0.03){ P.vy=10.9; P.py=0.03; Snd.jump(); } }
+function doSlide(){ if(state!=='play') return; if(P.py>0.03) P.vy=-18; P.slide=0.62; Snd.slide(); }
+
+function gotPickup(p){
+  const f=frameAt(track,p.s); const wx=f.x+f.ty*p.d, wy=f.y-f.tx*p.d;
+  if(p.t==='book'){ books++; score+=10; Snd.coin(); floaterWorld(wx,wy,1.9,'+10','#ffe066'); }
+  else if(p.t==='53'){ bigs++; score+=88; Snd.big(); floaterWorld(wx,wy,2.1,'+88 五三!','#ff8a5c'); }
+  else if(p.t==='magnet'){ P.magnet=8; Snd.power(); showToast('🧲 错题磁铁！自动吸《必刷题》8 秒'); }
+  else if(p.t==='boost'){ P.boost=5; Snd.power(); showToast('⚡ 提神饮料！冲刺加速，分数×2'); }
+  else if(p.t==='shield'){ P.shield=1; Snd.power(); showToast('🛡️ 护盾饭卡！挡下一次撞击'); }
+}
+function hurt(o){
+  const f=frameAt(track,o.s); const wx=f.x+f.ty*o.d, wy=f.y-f.tx*o.d;
+  if(P.shield>0){ P.shield=0; P.invuln=1.3; Snd.power(); flash('#3d7dc4',.32); floaterWorld(wx,wy,2.0,'护盾挡下!','#8fc3ff'); return; }
+  P.hearts--; P.invuln=1.65; P.penalty=1.05; P.boost=0; camShake=1.0;
+  Snd.hit(); flash('#d9433a',.42); floaterWorld(wx,wy,2.0,'-1 ❤','#ff7568');
+  if(P.hearts<=0){ P.hearts=0; P.dead=true; P.dieT=0.55; state='dying'; Snd.fail(); }
+}
+function collide(dt){
+  const s=P.s;
+  for(const o of obs){
+    if(o.s < s-1.5) continue; if(o.s > s+1.5) break;
+    if(o.t==='puddle'){
+      if(Math.abs(o.s-s)<0.85 && Math.abs(P.d-o.d)<1.1 && P.py<0.42){
+        if(P.penalty<=0.02){ P.penalty=0.95; Snd.splash(); const f=frameAt(track,o.s); floaterWorld(f.x,f.y,1.2,'踩水坑啦','#9fd3f0'); }
+      }
+      continue;
+    }
+    if(P.invuln>0) continue;
+    if(o.t==='bar'){ if(Math.abs(o.s-s)<0.55 && !(P.slide>0 && P.py<0.75)) hurt(o); }
+    else if(Math.abs(o.s-s)<0.6 && Math.abs(P.d-o.d)<0.95 && P.py < o.h-0.12) hurt(o);
+  }
+  const magnet=P.magnet>0;
+  for(const p of pk){
+    if(p.got) continue;
+    let ds=p.s-s;
+    if(ds<-1.4) continue;
+    if(magnet && ds>0 && ds<10){ p.s += (s-p.s)*Math.min(1, dt*4.2); p.d += (P.d-p.d)*Math.min(1, dt*5); ds=p.s-s; }
+    if(ds>2.6) continue;
+    if(Math.abs(ds)<0.95 && Math.abs(p.d-P.d)<1.08 && Math.abs((P.py+0.9)-p.z)<1.02){ p.got=true; gotPickup(p); }
+  }
+}
+function finishRun(){
+  state='finish'; P.celebrate=true; finishT=0; resultShown=false; P.dist=track.len;
+  const D=DIFF[track.dfloor];
+  const bonus=D.bonus + P.hearts*30;
+  const room=track.room;
+  const res={ win:true, score:Math.floor(score)+bonus, dist:Math.round(track.len), books, bigs, time:runT, bonus, hearts:P.hearts,
+    routeLabel:`${room.wing} ${room.floor}楼 ${room.num} → ${CAN_INFO[track.dest].name} ${FLOOR_CN[track.dfloor-1]}层` };
+  const rec=saveBest(curCombo,res); res.newCombo=rec.newCombo; res.newOverall=rec.newOverall;
+  curResult=res;
+  Snd.stopMusic(); Snd.finish();
+}
+function updatePlay(dt){
+  const D=DIFF[track.dfloor];
+  runT+=dt; P.runT+=dt;
+  P.invuln=Math.max(0,P.invuln-dt); P.penalty=Math.max(0,P.penalty-dt);
+  P.magnet=Math.max(0,P.magnet-dt); P.boost=Math.max(0,P.boost-dt);
+  if(P.slide>0) P.slide-=dt;
+  const td=P.lane*LANE_W, ms=14*dt;
+  P.d += clamp(td-P.d, -ms, ms);
+  if(P.py>0 || P.vy>0){ P.vy-=34*dt; P.py+=P.vy*dt; if(P.py<=0){ P.py=0; P.vy=0; } }
+  let sp=Math.min(D.vmax, D.spd + D.acc*runT);
+  if(P.boost>0) sp*=1.32;
+  if(P.penalty>0) sp*=0.58;
+  P.s+=sp*dt; P.dist=P.s-track.startS;
+  score+=sp*dt*(P.boost>0?2:1);
+  collide(dt);
+  if(state!=='play') return;
+  if(P.s>=track.finishS){ P.s=track.finishS; finishRun(); return; }
+  updateHUD();
+}
+function updateDying(dt){
+  P.runT+=dt; P.dieT-=dt;
+  const sp=5*Math.max(0,P.dieT/0.55);
+  P.s+=sp*dt; P.dist=P.s-track.startS;
+  if(P.dieT<=0){
+    state='fail';
+    const room=track.room;
+    curResult={ win:false, score:Math.floor(score), dist:Math.max(0,Math.round(P.dist)), books, bigs, time:runT,
+      routeLabel:`${room.wing} ${room.floor}楼 ${room.num} → ${CAN_INFO[track.dest].name} ${FLOOR_CN[track.dfloor-1]}层` };
+    showResult(false);
+  }
+}
+
+/* ============================ 输入 ============================ */
+window.addEventListener('keydown', e=>{
+  const k=e.key;
+  if(state==='menu'){
+    if(k==='Enter'||k===' '){ e.preventDefault(); startRun(); }
+    return;
+  }
+  if(k==='ArrowLeft'||k==='a'||k==='A'){ e.preventDefault(); moveLane(-1); }
+  else if(k==='ArrowRight'||k==='d'||k==='D'){ e.preventDefault(); moveLane(1); }
+  else if(k==='ArrowUp'||k==='w'||k==='W'||k===' '){ e.preventDefault(); doJump(); }
+  else if(k==='ArrowDown'||k==='s'||k==='S'){ e.preventDefault(); doSlide(); }
+  else if(k==='p'||k==='P'||k==='Escape'){ if(state==='play'||state==='pause') togglePause(); }
+  else if(k==='m'||k==='M'){ toggleSound(); }
+});
+let ptr=null;
+canvas.addEventListener('pointerdown', e=>{
+  if(state==='play'||state==='count'){ ptr={x:e.clientX, y:e.clientY, id:e.pointerId, t:performance.now()}; }
+});
+canvas.addEventListener('pointerup', e=>{
+  if(!ptr || e.pointerId!==ptr.id){ ptr=null; return; }
+  const dx=e.clientX-ptr.x, dy=e.clientY-ptr.y, ax=Math.abs(dx), ay=Math.abs(dy), dtm=performance.now()-ptr.t;
+  ptr=null;
+  if(state!=='play') return;
+  if(Math.max(ax,ay)<24){ if(dtm<420) doJump(); return; }
+  if(ax>ay) moveLane(dx>0?1:-1);
+  else if(dy<0) doJump(); else doSlide();
+});
+canvas.addEventListener('pointercancel', ()=>{ ptr=null; });
+canvas.addEventListener('contextmenu', e=>e.preventDefault());
+
+$('#pad').addEventListener('pointerdown', e=>{
+  const b=e.target.closest('.pbtn'); if(!b) return;
+  e.preventDefault();
+  const act=b.dataset.act;
+  if(act==='left') moveLane(-1); else if(act==='right') moveLane(1);
+  else if(act==='jump') doJump(); else if(act==='slide') doSlide();
+  b.classList.add('down'); setTimeout(()=>b.classList.remove('down'),110);
+});
+
+$('#btnGo').addEventListener('click', ()=>startRun());
+$('#btnRandom').addEventListener('click', ()=>{
+  Snd.resume(); Snd.click();
+  const r=ROOMS[Math.floor(Math.random()*ROOMS.length)];
+  sel={ b:r.b, floor:r.floor, room:r.id, dest: Math.random()<0.5?'一':'二', dfloor: 1+Math.floor(Math.random()*3) };
+  refreshMenu(); startRun();
+});
+$('#btnPause').addEventListener('click', ()=>{ if(state==='play'||state==='pause') togglePause(); });
+$('#btnSound').addEventListener('click', ()=>toggleSound());
+$('#pResume').addEventListener('click', ()=>{ togglePause(); });
+$('#pRestart').addEventListener('click', ()=>{ $('#pause').classList.add('hidden'); startRun(); });
+$('#pMenu').addEventListener('click', ()=>{ $('#pause').classList.add('hidden'); toMenu(); });
+
+document.addEventListener('visibilitychange', ()=>{ if(document.hidden && state==='play') togglePause(); });
+window.addEventListener('resize', resize);
+
+/* ============================ 主循环 ============================ */
+function frame(ts){
+  requestAnimationFrame(frame);
+  const dt=Math.min(0.05, (ts-lastTs)/1000 || 0.016); lastTs=ts; perfT+=dt;
+  if(state==='menu'){
+    if(!previewTrack) return;
+    const end=Math.max(10, previewTrack.total-17);
+    view.menuS+=dt*6.5; if(view.menuS>end) view.menuS=0;
+    camForTrack(previewTrack, view.menuS+8.5, dt, 0, true);
+    drawScene(previewTrack, 'menu');
+  } else if(state==='count'){
+    countT-=dt;
+    const ct=$('#countText');
+    if(countT>0){
+      const n=Math.max(1, Math.ceil(countT/0.5));
+      if(n!==countStep){ countStep=n; ct.textContent=n; ct.style.animation='none'; void ct.offsetWidth; ct.style.animation='cpop .45s ease'; Snd.tick(); }
+      camForTrack(track, P.s, dt, P.d, false);
+      drawScene(track, 'play');
+    } else {
+      ct.textContent='开跑！'; ct.style.animation='none'; void ct.offsetWidth; ct.style.animation='cpop .5s ease';
+      Snd.go(); goFlashT=0.55; state='play';
+    }
+  } else if(state==='play'){
+    if(goFlashT>0){ goFlashT-=dt; if(goFlashT<=0) $('#countText').classList.add('hidden'); }
+    updatePlay(dt);
+    if(state==='play' || state==='dying'){ camForTrack(track, P.s, dt, P.d, false); drawScene(track, 'play'); }
+  } else if(state==='pause'){
+    drawScene(track, 'play');
+  } else if(state==='finish'){
+    finishT+=dt; P.runT+=dt;
+    if(!resultShown && finishT>0.55) showResult(true);
+    // 冲线后镜头缓缓后拉：把终点拱门和整面饭堂收进画面
+    const pull=Math.min(9.2, finishT*34);
+    camForTrack(track, P.s-pull, dt, P.d*0.4, false); drawScene(track, 'play');
+  } else if(state==='dying'){
+    updateDying(dt); camForTrack(track, P.s, dt, P.d, false); drawScene(track, 'play');
+  } else if(state==='fail'){
+    P.runT+=dt; camForTrack(track, P.s, dt, P.d, false); drawScene(track, 'play');
+  }
+  for(let i=floaters.length-1;i>=0;i--){ floaters[i].t-=dt; if(floaters[i].t<=0) floaters.splice(i,1); }
+  updateBuffs();
+}
+
+/* ============================ 启动 ============================ */
+function init(){
+  makeSprites();
+  prepWorld();
+  BILLS.push({x:-106, y:-180, h:26.5, spr:SPR.tower});
+  BILLS.push({x:-103.6, y:-173, h:6.6, spr:SPR.statue});
+  BILLS.push({x:-102, y:180, h:4.6, spr:SPR.fountain});
+  BILLS.push({x:-102.4, y:-223, h:17.5, spr:SPR.tower});
+  BILLS.push({x:-84.6, y:-223, h:17.5, spr:SPR.tower});
+  try{ if(localStorage.getItem('zqpk_snd')==='0'){ Snd.on=false; Snd.setOn(false); } }catch(e){}
+  $('#btnSound').textContent = Snd.on?'🔊':'🔇';
+  resize();
+  try{ refreshMenu(); }catch(e){ console.error(e); }
+  if(!getRoom(sel.room)){ sel.room=ROOMS[0].id; sel.b=ROOMS[0].b; sel.floor=ROOMS[0].floor; refreshMenu(); }
+  requestAnimationFrame(frame);
+}
+window.addEventListener('error', ev=>{ /* 便于排查 */ const ct=$('#countText'); if(ct){ /* noop */ } });
+init();
+
+</script>
+</body>
+</html>
